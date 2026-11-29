@@ -202,7 +202,7 @@ public class pizzeria {
         static double saborPrecio(int opcionPizzas) {
         switch (opcionPizzas) {
             case 1: return 100;
-            case 2: return 500;
+            case 2: return 149;
             case 3: return 133;
             case 4: return 125;
             case 5: return 139;
