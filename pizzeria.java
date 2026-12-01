@@ -2,13 +2,6 @@ import java.util.Scanner;
 public class pizzeria {
     static Scanner sc = new Scanner(System.in);// declare Scanner como variable global ---- 
 
-    // * Estilos de Comentarios
-    // Comentario Normal
-    // ! Este método quedará obsoleto en la próxima versión
-    // ! ERROR / ALERTA: No modificar este bloque sin autorización del equipo
-    // ? ¿Deberíamos cachear esta respuesta aquí?
-    // TODO: implementar validación de token 
-    // // const valorViejo = 10;
 
      // Códigos ANSI para dar color en la terminal
     public static final String RESET = "\u001B[0m";
@@ -202,7 +195,7 @@ public class pizzeria {
         static double saborPrecio(int opcionPizzas) {
         switch (opcionPizzas) {
             case 1: return 100;
-            case 2: return 500;
+            case 2: return 149;
             case 3: return 133;
             case 4: return 125;
             case 5: return 139;
@@ -404,7 +397,6 @@ public class pizzeria {
     }
 // ! -----------------------------------Main----------------------------------------------------------------------------------------
     public static void  main(String[]args){
-        //ADVERTENCIA: NO METER FUNCIONES DENTRO DEL MAIN//
         mostrarBienvenida();
         int opcionMenu, opcionTamaños, cantidadPizza, opcionPizzas, agregarBebida, opcionBebida, tamañoBebida, cantidadBebida, agregarExtras, opcionExtras, cantidadExtras;
         String nombre, tipoTamaño, sabor, saborBebida, tipoBebida, saborExtras;
@@ -500,5 +492,5 @@ public class pizzeria {
         sc.close() ;
         }
 
-
+   //Configurando rama de PcEmma
 }
