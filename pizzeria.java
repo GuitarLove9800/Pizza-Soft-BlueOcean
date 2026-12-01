@@ -2,13 +2,6 @@ import java.util.Scanner;
 public class pizzeria {
     static Scanner sc = new Scanner(System.in);// declare Scanner como variable global ---- 
 
-    // * Estilos de Comentarios
-    // Comentario Normal
-    // ! Este método quedará obsoleto en la próxima versión
-    // ! ERROR / ALERTA: No modificar este bloque sin autorización del equipo
-    // ? ¿Deberíamos cachear esta respuesta aquí?
-    // TODO: implementar validación de token 
-    // // const valorViejo = 10;
 
      // Códigos ANSI para dar color en la terminal
     public static final String RESET = "\u001B[0m";
