@@ -397,7 +397,6 @@ public class pizzeria {
     }
 // ! -----------------------------------Main----------------------------------------------------------------------------------------
     public static void  main(String[]args){
-        //ADVERTENCIA: NO METER FUNCIONES DENTRO DEL MAIN//
         mostrarBienvenida();
         int opcionMenu, opcionTamaños, cantidadPizza, opcionPizzas, agregarBebida, opcionBebida, tamañoBebida, cantidadBebida, agregarExtras, opcionExtras, cantidadExtras;
         String nombre, tipoTamaño, sabor, saborBebida, tipoBebida, saborExtras;
