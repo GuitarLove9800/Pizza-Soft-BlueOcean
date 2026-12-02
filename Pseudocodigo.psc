@@ -1,15 +1,15 @@
-// ==========================================
-// FUNCIONES Y SUBPROCESOS (Nombres corregidos)
-// ==========================================
-
-Funcion opcionMenu <- menuPrincipal
-	Mostrar "====================================="
-	Mostrar "Pizza Soft by BlueOcean - Menú"
-	Mostrar "1. Registrar cliente"
-	Mostrar "2. Realizar pedido"
-	Mostrar "3. Salir"
-	Mostrar "Seleccione una opcion:"
-	Leer opcionMenu
+	// ==========================================
+	// FUNCIONES Y SUBPROCESOS (Nombres corregidos)
+	// ==========================================
+	
+	Funcion opcionMenu <- menuPrincipal
+		Mostrar "====================================="
+		Mostrar "Pizza Soft by BlueOcean - Menú"
+		Mostrar "1. Registrar cliente"
+		Mostrar "2. Realizar pedido"
+		Mostrar "3. Salir"
+		Mostrar "Seleccione una opcion:"
+		Leer opcionMenu
 FinFuncion
 
 Funcion nombreCliente <- registrarCliente
@@ -18,42 +18,36 @@ Funcion nombreCliente <- registrarCliente
 	Leer nombreCliente
 FinFuncion
 
-Funcion opcionTamaños <- menuTamaños
+Funcion mostrarTamaños
 	Mostrar "===== MENU DE PIZZAS ====="
 	Mostrar "Tamaños:"
-	Mostrar "1. Pizzeta (20cm diámetro)"
-	Mostrar "2. Personal (25cm diámetro)"
-	Mostrar "3. Pequeña (30cm diámetro)"
-	Mostrar "4. Mediana (35cm diámetro)"
-	Mostrar "5. Grande (40cm diámetro)"
-	Mostrar "6. Jumbo (50cm diámetro)"
-	Mostrar "Seleccione el numero de tamaño:"
-	Leer opcionTamaños
+	Definir i Como Entero
+	Para i <- 1 Hasta 6 Con Paso 1 Hacer
+		Escribir i, ". ", nombreTamaño(i), " $", proporcionTamaño(i)
+	FinPara
 FinFuncion
 
-Funcion tamañoProporcional <- proporcionTamaño(opcionTamaños)
-	Segun opcionTamaños
+Funcion tamañoProporcional <- proporcionTamaño(opcionT)
+	Segun opcionT hacer
 		Caso 1: tamañoProporcional <- 0.3265
 		Caso 2: tamañoProporcional <- 0.51
 		Caso 3: tamañoProporcional <- 0.7347
 		Caso 4: tamañoProporcional <- 1
 		Caso 5: tamañoProporcional <- 1.306	
 		Caso 6: tamañoProporcional <- 2.0408
-		De Otro Modo: 
-			Mostrar "Opcion no valida. Se asigna Mediana por defecto."
-			tamañoProporcional <- 1
+		De Otro Modo: tamañoProporcional <- 0
 	FinSegun
 FinFuncion
 
-Funcion tipoTamaño <- nombreTamaño (opcionTamaños)
-	Segun opcionTamaños 
+Funcion tipoTamaño <- nombreTamaño (opcionT)
+	Segun opcionT hacer 
 		Caso 1: tipoTamaño <- "Pizzeta (20cm diámetro)"
 		Caso 2: tipoTamaño <- "Personal (25cm diámetro)"
 		Caso 3: tipoTamaño <- "Pequeña (30cm diámetro)"
 		Caso 4: tipoTamaño <- "Mediana (35cm diámetro)"
 		Caso 5: tipoTamaño <- "Grande (40cm diámetro)"	
 		Caso 6: tipoTamaño <- "Jumbo (50cm diámetro)"
-		De Otro Modo: tipoTamaño <- "Mediana (35cm diámetro)"
+		De Otro Modo: tipoTamaño <- ""
 	FinSegun
 FinFuncion
 
@@ -66,36 +60,29 @@ Funcion cantidadP <- pedirCantidadPizza
 	FinMientras
 FinFuncion
 
-Funcion opcionPizzas <- menuSaborPizza
+Funcion mostrarSabor
 	Mostrar "Sabores de Pizza:"
-	Mostrar "1. Pepperoni"
-	Mostrar "2. Hawaiana"
-	Mostrar "3. Al pastor"
-	Mostrar "4. Cuatro quesos"
-	Mostrar "5. Mexicana"
-	Mostrar "6. BBQ Chicken"
-	Mostrar "7. Especial de la Casa"
-	Mostrar "Seleccione el sabor de la pizza:"
-	Leer opcionPizzas
+	Definir i Como Entero
+	Para i <- 1 Hasta 7 Con Paso 1 Hacer
+		Escribir i, ". ", nombreSabor(i), " $", saborPrecio(i)
+	FinPara
 FinFuncion
 
-Funcion precioSabor <- saborPrecio (opcionPizzas)
-	Segun opcionPizzas
+Funcion precioSabor <- saborPrecio (opcionS)
+	Segun opcionS hacer
 		Caso 1: precioSabor <- 100
-		Caso 2: precioSabor <- 500
+		Caso 2: precioSabor <- 149
 		Caso 3: precioSabor <- 133
 		Caso 4: precioSabor <- 125
 		Caso 5: precioSabor <- 139
 		Caso 6: precioSabor <- 146
 		Caso 7: precioSabor <- 149
-		De Otro Modo: 
-			Mostrar "Sabor no encontrado. Se asigna Pepperoni por defecto."
-			precioSabor <- 100
+		De Otro Modo: precioSabor <- 0
 	FinSegun
 FinFuncion
 
-Funcion sabor <- nombreSabor (opcionPizzas)
-	Segun opcionPizzas
+Funcion sabor <- nombreSabor (opcionS)
+	Segun opcionS hacer
 		Caso 1: sabor <- "Pepperoni"
 		Caso 2: sabor <- "Hawaiana"
 		Caso 3: sabor <- "Al pastor"
@@ -103,21 +90,20 @@ Funcion sabor <- nombreSabor (opcionPizzas)
 		Caso 5: sabor <- "Mexicana"
 		Caso 6: sabor <- "BBQ Chicken"
 		Caso 7: sabor <- "Especial de la Casa"
-		De Otro Modo: sabor <- "Pepperoni"
+		De Otro Modo: sabor <- ""
 	FinSegun
 FinFuncion
 
-Funcion opcionBebida <- menuBebida
+Funcion mostrarBebidas
 	Mostrar "Bebidas:"
-	Mostrar "1. De sabor"
-	Mostrar "2. Coca Cola"
-	Mostrar "3. Agua"
-	Mostrar "Seleccione una bebida:"
-	Leer opcionBebida
+	Definir i Como Entero
+	Para i <- 1 Hasta 3 Con Paso 1 Hacer
+		Escribir i, ". ", nombreBebida(i)
+	FinPara
 FinFuncion
 
-Funcion saborBebida <- nombreBebida(opcionBebida)
-	Segun opcionBebida
+Funcion saborBebida <- nombreBebida(opcionB)
+	Segun opcionB hacer
 		Caso 1: saborBebida <- "De sabor"
 		Caso 2: saborBebida <- "Coca Cola"
 		Caso 3: saborBebida <- "Agua"
@@ -125,23 +111,24 @@ Funcion saborBebida <- nombreBebida(opcionBebida)
 	FinSegun
 FinFuncion
 
-Funcion tamañoBebida <- menuTamañoBebida
+Funcion mostrarTamañoBebida
 	Mostrar "Tamaños de bebida:"
-	Mostrar "1. 600 ml"
-	Mostrar "2. 2 L"
-	Leer tamañoBebida
+	Definir i Como Entero
+	Para i <- 1 Hasta 2 Con Paso 1 Hacer
+		Escribir i, ". ", tipodeBebida(i), " $", valorBebida(i)
+	FinPara
 FinFuncion
 
-Funcion precioBebida <- valorBebida (tamañoBebida)
-	Segun tamañoBebida
+Funcion precioBebida <- valorBebida (opcionV)
+	Segun opcionV hacer
 		Caso 1: precioBebida <- 12
 		Caso 2: precioBebida <- 40
 		De Otro Modo: precioBebida <- 0
 	FinSegun
 FinFuncion
 
-Funcion tipoBebida <- tipodeBebida(tamañoBebida)
-	Segun tamañoBebida
+Funcion tipoBebida <- tipodeBebida(opcionV)
+	Segun opcionV hacer
 		Caso 1: tipoBebida <- "600ml"
 		Caso 2: tipoBebida <- "2L"
 		De Otro Modo: tipoBebida <- "N/A"
@@ -153,24 +140,24 @@ Funcion cantidadB <- pedirCantidadBebida
 	Leer cantidadB
 FinFuncion
 
-Funcion opcionExtras <- menuExtras
+Funcion mostrarExtras
 	Mostrar "Extras:"
-	Mostrar "1. Pan de ajo"
-	Mostrar "2. Dedos de queso"
-	Mostrar "Seleccione un extra:"
-	Leer opcionExtras
+	Definir i Como Entero
+	Para i <- 1 Hasta 2 Con Paso 1 Hacer
+		Escribir i, ". ", nombreExtras(i), " $", valorExtra(i)
+	FinPara
 FinFuncion
 
-Funcion saborExtras <- nombreExtras(opcionExtras)
-	Segun opcionExtras
+Funcion saborExtras <- nombreExtras(opcionE)
+	Segun opcionE hacer
 		Caso 1: saborExtras <- "Pan de ajo"
 		Caso 2: saborExtras <- "Dedos de queso"
 		De Otro Modo: saborExtras <- "No disponible"
 	FinSegun
 FinFuncion
 
-Funcion precioExtras <- valorExtra(opcionExtras)
-	Segun opcionExtras
+Funcion precioExtras <- valorExtra(opcionE)
+	Segun opcionE hacer
 		Caso 1: precioExtras <- 31
 		Caso 2: precioExtras <- 39
 		De Otro Modo: precioExtras <- 0
@@ -218,10 +205,10 @@ FinSubProceso
 // ALGORITMO PRINCIPAL
 // ==========================================
 Algoritmo Pizzeria
-	Definir opcionMenu, opcionTamaños, cantidadPizza, opcionPizzas, agregarBebida, opcionBebida, tamañoBebida, cantidadBebida, agregarExtras, opcionExtras, cantidadExtras como Entero
+	Definir cantidadPizza, agregarBebida, tamañoBebida, cantidadBebida, agregarExtras, cantidadExtras como Entero
 	Definir nombre, tipoTamaño, sabor, saborBebida, tipoBebida, saborExtras como Cadena
 	Definir tamañoProporcional, precioSabor, precioP, precioBebida, precioExtras, sub, descuento, montoDescuento, ivaMonto, total como Real
-
+	
 	nombre <- "Mostrador"
 	agregarBebida <- 0
 	cantidadBebida <- 0
@@ -233,7 +220,7 @@ Algoritmo Pizzeria
 	cantidadExtras <- 0
 	precioExtras <- 0
 	saborExtras <- "Ninguno"
-
+	
 	Repetir
 		opcionMenu <- menuPrincipal
 		Segun opcionMenu
@@ -241,32 +228,37 @@ Algoritmo Pizzeria
 				nombre <- registrarCliente
 				
 			Caso 2: 
-				opcionTamaños <- menuTamaños
-				tamañoProporcional <- proporcionTamaño(opcionTamaños)
-				tipoTamaño <- nombreTamaño (opcionTamaños)
+				mostrarTamaños
+				Leer opcionT
+				tamañoProporcional <- proporcionTamaño(opcionT)
+				tipoTamaño <- nombreTamaño (opcionT)
 				cantidadPizza <- pedirCantidadPizza
 				
-				opcionPizzas <- menuSaborPizza
-				precioSabor <- saborPrecio (opcionPizzas)
-				sabor <- nombreSabor (opcionPizzas)
+				mostrarSabor
+				Leer opcionS
+				precioSabor <- saborPrecio (opcionS)
+				sabor <- nombreSabor (opcionS)
 				
 				Mostrar "¿Desea agregar bebidas? (Escriba 1 para Sí, otro número para No):"
 				Leer agregarBebida
 				Si (agregarBebida == 1) Entonces
-					opcionBebida <- menuBebida
-					saborBebida <- nombreBebida(opcionBebida)
-					tamañoBebida <- menuTamañoBebida
-					precioBebida <- valorBebida (tamañoBebida)
-					tipoBebida <- tipodeBebida(tamañoBebida)
+					mostrarBebidas
+					Leer opcionB
+					saborBebida <- nombreBebida(opcionB)
+					mostrarTamañoBebida
+					Leer opcionV
+					precioBebida <- valorBebida (tamañoV)
+					tipoBebida <- tipodeBebida(tamañoV)
 					cantidadBebida <- pedirCantidadBebida
 				FinSi
 				
 				Mostrar "¿Desea agregar extras? (Escriba 1 para Sí, otro número para No):"
 				Leer agregarExtras
 				Si (agregarExtras == 1) Entonces
-					opcionExtras <- menuExtras
-					saborExtras <- nombreExtras(opcionExtras)
-					precioExtras <- valorExtra(opcionExtras)
+					mostrarExtras
+					Leer opcionE
+					saborExtras <- nombreExtras(opcionE)
+					precioExtras <- valorExtra(opcionE)
 					cantidadExtras <- pedirCantidadExtras
 				FinSi
 				

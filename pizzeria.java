@@ -113,29 +113,9 @@ public class pizzeria {
                 return sc.nextLine();
             }
 
-            // Menú tamaños de pizza
-            static int menuTamaños() {
-                System.out.println("===== MENU DE PIZZAS =====");
-                System.out.println("Tamaños:");
-                System.out.println("1. Pizzeta (20cm diámetro)");
-                System.out.println("2. Personal (25cm diámetro)");
-                System.out.println("3. Pequeña (30cm diámetro)");
-                System.out.println("4. Mediana (35cm diámetro)");
-                System.out.println("5. Grande (40cm diámetro)");
-                System.out.println("6. Jumbo (50cm diámetro)");
-                System.out.print("Seleccione el numero de tamaño: ");
-                while (!sc.hasNextInt()) {
-                    System.out.print("Entrada inválida: ");
-                    sc.next();
-                }
-                int op = sc.nextInt();
-                sc.nextLine();
-                return op;
-            }
-
         //El precio de cada tamaño
-        static double proporcionTamaño(int opcionTamaños) {
-        switch (opcionTamaños) {
+        static double proporcionTamanio(int opcionT) {
+        switch (opcionT) {
             case 1: return 0.3265;
             case 2: return 0.51;
             case 3: return 0.7347;
@@ -149,8 +129,8 @@ public class pizzeria {
         }
 
         //El nombre para que aparesca en el ticket
-        static String nombreTamaño(int opcionTamaños) {
-            switch (opcionTamaños) {
+        static String nombreTamanio(int opcionT) {
+            switch (opcionT) {
                 case 1: return "Pizzeta (20cm diámetro)";
                 case 2: return "Personal (25cm diámetro)";
                 case 3: return "Pequeña (30cm diámetro)";
@@ -158,6 +138,14 @@ public class pizzeria {
                 case 5: return "Grande (40cm diámetro)";
                 case 6: return "Jumbo (50cm diámetro)";
                 default: return "Mediana (35cm diámetro)";
+            }
+        }
+        //menu tamaños
+        static void mostrarTamanios(){
+            System.out.println("===== MENU DE PIZZAS =====");
+            System.out.println("Tamaños:");
+            for (int i = 1; i <= 6; i++){
+                System.out.println(i + ". " + nombreTamanio(i) + " $" + proporcionTamanio(i));
             }
         }
 
@@ -178,29 +166,9 @@ public class pizzeria {
             return cantidad;
         }
 
-        //menu de sabores de pizza
-        static int menuSaborPizza() {
-            System.out.println("Sabores de Pizza:");
-            System.out.println("1. Pepperoni");
-            System.out.println("2. Hawaiana");
-            System.out.println("3. Al pastor");
-            System.out.println("4. Cuatro quesos");
-            System.out.println("5. Mexicana");
-            System.out.println("6. BBQ Chicken");
-            System.out.println("7. Especial de la Casa");
-            System.out.print("Seleccione el sabor de la pizza: ");
-            while (!sc.hasNextInt()) {
-                System.out.print("Entrada inválida: ");
-                sc.next();
-            }
-            int op = sc.nextInt();
-            sc.nextLine();
-            return op;
-        }
-
         //el precio de cada sabor de pizza
-        static double saborPrecio(int opcionPizzas) {
-        switch (opcionPizzas) {
+        static double saborPrecio(int opcionS) {
+        switch (opcionS) {
             case 1: return 100;
             case 2: return 149;
             case 3: return 133;
@@ -215,8 +183,8 @@ public class pizzeria {
     }
 
         //el nombre de la pizza en el ticket
-        static String nombreSabor(int opcionPizzas) {
-            switch (opcionPizzas) {
+        static String nombreSabor(int opcionS) {
+            switch (opcionS) {
                 case 1: return "Pepperoni";
                 case 2: return "Hawaiana";
                 case 3: return "Al pastor";
@@ -227,46 +195,29 @@ public class pizzeria {
                 default: return "Pepperoni";
             }
         }
-
-    //menu de bebidas
-    static int menuBebida() {
-        System.out.println("Bebidas:");
-        System.out.println("1. De sabor");
-        System.out.println("2. Coca Cola");
-        System.out.println("3. Agua");
-        System.out.print("Seleccione una bebida: ");
-        while (!sc.hasNextInt()) {
-            System.out.print("Entrada inválida: ");
-            sc.next();
+        //menu de los sabores
+        static void mostrarSabor(){
+            System.out.println("Sabores de Pizza:");
+            for (int i = 1; i <= 7; i++){
+                System.out.println(i + ". " + nombreSabor(i) + " $" + saborPrecio(i));
+            }
         }
-        int op = sc.nextInt();
-        sc.nextLine();
-        return op;
-    }
 
     //el nombre que aparece en el ticket
-    static String nombreBebida(int opcionBebida) {
-        switch (opcionBebida) {
+    static String nombreBebida(int opcionB) {
+        switch (opcionB) {
             case 1: return "De sabor";
             case 2: return "Coca Cola";
             case 3: return "Agua";
             default: return "No disponible";
         }
     }
-
-    //menu de tamaños de bebida
-    static int menuTamañoBebida() {
-        System.out.println("Tamaños de bebida:");
-        System.out.println("1. 600 ml");
-        System.out.println("2. 2 L");
-        System.out.print("Seleccione tamaño: ");
-        while (!sc.hasNextInt()) {
-            System.out.print("Entrada inválida: ");
-            sc.next();
+    //menu bebidas
+    static void mostrarBebidas(){
+        System.out.println("Bebidas:");
+        for(int i=1; i<=3; i++){
+            System.out.println(i + ". "+ nombreBebida(i));
         }
-        int op = sc.nextInt();
-        sc.nextLine();
-        return op;
     }
 
     //el precio de la bebida
@@ -286,6 +237,13 @@ public class pizzeria {
             default: return "N/A";
         }
     }
+    //menu de tamaños de bebida
+    static void mostrarTamanioBebida(){
+        System.out.println("Tamaños de bebida:");
+        for(int i=1; i<= 2; i++){
+            System.out.println(i+ ". "+ tipodeBebida(i)+ " $"+ valorBebida(i));
+        }
+    }
 
     //cantidad de bebidas
     static int pedirCantidadBebida() {
@@ -299,24 +257,9 @@ public class pizzeria {
         return cantidad;
     }
 
-    //menu de extras
-    static int menuExtras() {
-        System.out.println("Extras:");
-        System.out.println("1. Pan de ajo");
-        System.out.println("2. Dedos de queso");
-        System.out.print("Seleccione un extra: ");
-        while (!sc.hasNextInt()) {
-            System.out.print("Entrada inválida: ");
-            sc.next();
-        }
-        int op = sc.nextInt();
-        sc.nextLine();
-        return op;
-    }
-
     //el nombre que se muestra en el titulo
-        public static String nombreExtras(int opcionExtras) {
-        switch (opcionExtras) {
+        public static String nombreExtras(int opcionE) {
+        switch (opcionE) {
             case 1: return "Pan de ajo";
             case 2: return "Dedos de queso";
             default: return "No disponible";
@@ -324,11 +267,18 @@ public class pizzeria {
     }
 
     //precio de los extras
-    static double valorExtra(int opcionExtras) {
-        switch (opcionExtras) {
+    static double valorExtra(int opcionE) {
+        switch (opcionE) {
             case 1: return 31;
             case 2: return 39;
             default: return 0;
+        }
+    }
+    //menu de extras
+    static void mostrarExtras(){
+        System.out.println("Extras:");
+        for(int i=1; i<= 2; i++){
+            System.out.println(i+ ". "+ nombreExtras(i) + " $"+ valorExtra(i));
         }
     }
 
@@ -406,7 +356,7 @@ public class pizzeria {
     public static void  main(String[]args){
         //ADVERTENCIA: NO METER FUNCIONES DENTRO DEL MAIN//
         mostrarBienvenida();
-        int opcionMenu, opcionTamaños, cantidadPizza, opcionPizzas, agregarBebida, opcionBebida, tamañoBebida, cantidadBebida, agregarExtras, opcionExtras, cantidadExtras;
+        int opcionMenu, cantidadPizza, agregarBebida, tamañoBebida, cantidadBebida, agregarExtras, cantidadExtras;
         String nombre, tipoTamaño, sabor, saborBebida, tipoBebida, saborExtras;
         double tamañoProporcional, precioSabor, precioP, precioBebida, precioExtras, sub, descuento, montoDescuento, ivaMonto, total;
         
@@ -429,14 +379,18 @@ public class pizzeria {
                     nombre = registrarCliente() ;
                     break;
                 case 2 : 
-                    opcionTamaños = menuTamaños();
-                    tamañoProporcional = proporcionTamaño(opcionTamaños);
-                    tipoTamaño = nombreTamaño(opcionTamaños);
+                    mostrarTamanios();
+                    System.out.println("Seleccione el número de tamaño:");
+                    int opcionT = sc.nextInt();
+                    tamañoProporcional = proporcionTamanio(opcionT);
+                    tipoTamaño = nombreTamanio(opcionT);
                     cantidadPizza = pedirCantidadPizza();
                     
-                    opcionPizzas = menuSaborPizza();
-                    precioSabor = saborPrecio(opcionPizzas);
-                    sabor = nombreSabor(opcionPizzas);
+                    mostrarSabor();
+                    System.out.println("Seleccione un sabor");
+                    int opcionS = sc.nextInt();
+                    precioSabor = saborPrecio(opcionS);
+                    sabor = nombreSabor(opcionS);
                     
                     System.out.print("¿Desea agregar bebidas? (Escriba 1 para Sí, otro número para No): ");
                     while (!sc.hasNextInt()) {
@@ -446,11 +400,15 @@ public class pizzeria {
                     sc.nextLine();
 
                     if (agregarBebida == 1) {
-                        opcionBebida = menuBebida();
-                        saborBebida = nombreBebida(opcionBebida);
-                        tamañoBebida = menuTamañoBebida();
-                        precioBebida = valorBebida(tamañoBebida);
-                        tipoBebida = tipodeBebida(tamañoBebida);
+                        mostrarBebidas();
+                        System.out.println("Seleccione un sabor de bebida");
+                        int opcionB = sc.nextInt();
+                        saborBebida = nombreBebida(opcionB);
+                        mostrarTamanioBebida();
+                        System.out.println("Seleccione un tamaño de bebida");
+                        int opcionV = sc.nextInt();
+                        precioBebida = valorBebida(opcionV);
+                        tipoBebida = tipodeBebida(opcionV);
                         cantidadBebida = pedirCantidadBebida();
                     }
                     
@@ -462,9 +420,11 @@ public class pizzeria {
                     sc.nextLine();
 
                     if (agregarExtras == 1) {
-                        opcionExtras = menuExtras();
-                        saborExtras = nombreExtras(opcionExtras);
-                        precioExtras = valorExtra(opcionExtras);
+                        mostrarExtras();
+                        System.out.println("Seleccione el numero de Extra");
+                        int opcionE = sc.nextInt();
+                        saborExtras = nombreExtras(opcionE);
+                        precioExtras = valorExtra(opcionE);
                         cantidadExtras = pedirCantidadExtras();
                     }
                     
