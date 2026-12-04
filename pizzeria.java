@@ -17,6 +17,14 @@ public class pizzeria {
     public static final String AMARILLO = "\u001B[33m";
     public static final String CYAN = "\u001B[36m";
     public static final String VERDE = "\u001B[32m";
+    public static final String BOLD = "\u001B[1m";
+    public static final String PURPLE = "\u001B[35m";
+    public static final String WHITE = "\u001B[37m";
+
+    // Constantes financieras
+    public static final double PORCENTAJE_DESCUENTO = 0.20;
+    public static final double PORCENTAJE_IVA = 0.16;
+
     //? Mostrar Bienvenida-----
     static void mostrarBienvenida(){
         System.out.println(NARANJA + "        .=@@@@@@@:.@@@@@.                                                                                      " + RESET);
@@ -297,22 +305,41 @@ public class pizzeria {
 
 //Funciones de Pablo
     static double calcularPrecioPizza(double precioSabor, double tamañoProporcional) {
-    return precioSabor * tamañoProporcional;
-    }
-    
-    static double calcularSubtotal(double cantidadP, double precioP, double cantidadB, double precioBebida, double cantidadE, double precioExtras) {
-    return (cantidadP * precioP) + (cantidadB * precioBebida) + (cantidadE * precioExtras);
+        return precioSabor * tamañoProporcional;
     }
 
-    static void Ticket(String nombre, String sabor, String tipoTamaño, double precioP, int cantidadP, int agregarBebida, String saborBebida, String tipoBebida, double precioBebida, int cantidadB, int agregarExtras, String saborExtras, double precioExtras, int cantidadE, double sub, double montoDescuento, double ivaMonto, double total) { 
-        // Códigos ANSI para dar color y estilo en la consola
-        final String RESET = "\u001B[0m";
-        final String BOLD = "\u001B[1m";
-        final String CYAN = "\u001B[36m";
-        final String GREEN = "\u001B[32m";
-        final String YELLOW = "\u001B[33m";
-        final String PURPLE = "\u001B[35m";
-        final String WHITE = "\u001B[37m";
+    static double calcularSubtotalPizzas(int cantidadPizzas, double precioPizza) {
+        return cantidadPizzas * precioPizza;
+    }
+
+    static double calcularSubtotalExtrasBebidas(int cantidadBebidas, double precioBebida, int cantidadExtras, double precioExtra) {
+        return (cantidadBebidas * precioBebida) + (cantidadExtras * precioExtra);
+    }
+
+    static double calcularSubtotal(double subtotalPizzas, double subtotalExtrasBebidas) {
+        return subtotalPizzas + subtotalExtrasBebidas;
+    }
+
+    static double calcularDescuento(int cantidadPizzas, double subtotalPizzas) {
+        if (cantidadPizzas >= 2) {
+            return subtotalPizzas * PORCENTAJE_DESCUENTO;
+        }
+        return 0.0;
+    }
+
+    static double calcularIVA(double subtotalGeneral, double descuento) {
+        return (subtotalGeneral - descuento) * PORCENTAJE_IVA;
+    }
+
+    static double calcularTotal(double subtotalGeneral, double descuento, double iva) {
+        return (subtotalGeneral - descuento) + iva;
+    }
+
+    // --- TICKET MODULARIZADO EN 3 FUNCIONES ---
+
+    static void imprimirEncabezado(String nombreCliente) {
+        String clienteFinal = (nombreCliente == null || nombreCliente.trim().isEmpty()) ? "Mostrador" : nombreCliente;
+
         System.out.println(CYAN + BOLD + "\n==================================================");
         System.out.println("  ____  _              ____         __ _   ");
         System.out.println(" |  _ \\(_)__________ _/ ___|  ___  / _| |_ ");
@@ -321,35 +348,32 @@ public class pizzeria {
         System.out.println(" |_|   |_/__/___\\__,_|____/ \\___/|_|  \\__| ");
         System.out.println("         S I S T E M A  D E  V E N T A S    ");
         System.out.println("==================================================" + RESET);
-        
-        System.out.println(YELLOW + " Cliente: " + RESET + (nombre.isEmpty() ? "Mostrador" : nombre));
+        System.out.println(AMARILLO + " Cliente: " + RESET + clienteFinal);
         System.out.println(CYAN + "--------------------------------------------------" + RESET);
         System.out.println(BOLD + " DETALLE DE CONSUMO:" + RESET);
-        
-        // Detalle de la Pizza
-        System.out.println(" • Pizza: " + sabor + " " + tipoTamaño);
-        System.out.println("   Cant: " + cantidadP + " | P.Unit: $" + String.format("%.2f", precioP));
-        
-        // Detalle de Bebida (Si se agregó)
-        if (agregarBebida == 1) {
-            System.out.println(" • Bebida: " + saborBebida + " (" + tipoBebida + ")");
-            System.out.println("   Cant: " + cantidadB + " | P.Unit: $" + String.format("%.2f", precioBebida));
+    }
+
+    static void imprimirDetalle(int cantidad, String descripcion, double precioUnitario) {
+        if (cantidad > 0) {
+            double importe = cantidad * precioUnitario;
+            System.out.println(" • " + descripcion);
+            System.out.printf("   Cant: %d | P.Unit: $%.2f | Importe: $%.2f%n", cantidad, precioUnitario, importe);
         }
-        
-        // Detalle de Extras (Si se agregó)
-        if (agregarExtras == 1) {
-            System.out.println(" • Extra: " + saborExtras);
-            System.out.println("   Cant: " + cantidadE + " | P.Unit: $" + String.format("%.2f", precioExtras));
-        }
-        
+    }
+
+    static void imprimirTotales(double subtotalPizzas, double subtotalExtrasBebidas, double descuento, double iva, double total) {
+        double subtotalGeneral = subtotalPizzas + subtotalExtrasBebidas;
+
         System.out.println(CYAN + "--------------------------------------------------" + RESET);
-        System.out.println(WHITE + " Subtotal:          $" + String.format("%.2f", sub) + RESET);
-        System.out.println(PURPLE + " Descuento:        -$" + String.format("%.2f", montoDescuento) + RESET);
-        System.out.println(WHITE + " IVA (16%):         $" + String.format("%.2f", ivaMonto) + RESET);
+        System.out.printf(WHITE + " Subtotal Pizzas:         $%.2f%n" + RESET, subtotalPizzas);
+        System.out.printf(WHITE + " Subtotal Bebidas/Extras: $%.2f%n" + RESET, subtotalExtrasBebidas);
+        System.out.printf(WHITE + " Subtotal General:        $%.2f%n" + RESET, subtotalGeneral);
+        System.out.printf(PURPLE + " Descuento (20%% Pizzas): -$%.2f%n" + RESET, descuento);
+        System.out.printf(WHITE + " IVA (16%%):               $%.2f%n" + RESET, iva);
         System.out.println(CYAN + "==================================================" + RESET);
-        System.out.println(GREEN + BOLD + " TOTAL A PAGAR:     $" + String.format("%.2f", total) + RESET);
+        System.out.printf(VERDE + BOLD + " TOTAL A PAGAR:           $%.2f%n" + RESET, total);
         System.out.println(CYAN + "==================================================" + RESET);
-        System.out.println(YELLOW + "       ¡Gracias por su compra en Pizza Soft!      " + RESET);
+        System.out.println(AMARILLO + "       ¡Gracias por su compra en Pizza Soft!      " + RESET);
         System.out.println(CYAN + "==================================================\n" + RESET);
     }
 // ! -----------------------------------Main----------------------------------------------------------------------------------------
@@ -358,9 +382,9 @@ public class pizzeria {
         mostrarBienvenida();
         int opcionMenu, cantidadPizza, agregarBebida, tamañoBebida, cantidadBebida, agregarExtras, cantidadExtras;
         String nombre, tipoTamaño, sabor, saborBebida, tipoBebida, saborExtras;
-        double tamañoProporcional, precioSabor, precioP, precioBebida, precioExtras, sub, descuento, montoDescuento, ivaMonto, total;
+        double tamañoProporcional, precioSabor, precioP, precioBebida, precioExtras, sub, subPizzas, subExtrasBebidas, montoDescuento, ivaMonto, total;
         
-        nombre = "Mostrador";
+        nombre = "";
         agregarBebida = 0;
         cantidadBebida = 0;
         precioBebida = 0;
@@ -428,21 +452,28 @@ public class pizzeria {
                         cantidadExtras = pedirCantidadExtras();
                     }
                     
+                    // 1. Cálculos usando las funciones y constantes
                     precioP = calcularPrecioPizza(precioSabor, tamañoProporcional);
-                    sub = calcularSubtotal(cantidadPizza, precioP, cantidadBebida, precioBebida, cantidadExtras, precioExtras);
+                    subPizzas = calcularSubtotalPizzas(cantidadPizza, precioP);
+                    subExtrasBebidas = calcularSubtotalExtrasBebidas(cantidadBebida, precioBebida, cantidadExtras, precioExtras);
+                    sub = calcularSubtotal(subPizzas, subExtrasBebidas);
+
+                    montoDescuento = calcularDescuento(cantidadPizza, subPizzas);
+                    ivaMonto = calcularIVA(sub, montoDescuento);
+                    total = calcularTotal(sub, montoDescuento, ivaMonto);
+
+                    // 2. Impresión del Ticket dividido en 3 partes
+                    imprimirEncabezado(nombre);
+                    imprimirDetalle(cantidadPizza, "Pizza " + sabor + " " + tipoTamaño, precioP);
                     
-                    descuento = 0.20;
-                    
-                    if (cantidadPizza >= 2) {
-                        montoDescuento = sub * descuento;
-                    } else {
-                        montoDescuento = 0;
+                    if (agregarBebida == 1) {
+                        imprimirDetalle(cantidadBebida, "Bebida " + saborBebida + " (" + tipoBebida + ")", precioBebida);
+                    }
+                    if (agregarExtras == 1) {
+                        imprimirDetalle(cantidadExtras, "Extra " + saborExtras, precioExtras);
                     }
                     
-                    ivaMonto = (sub - montoDescuento) * 0.16;
-                    total = (sub - montoDescuento) + ivaMonto;
-                    
-                    Ticket(nombre, sabor, tipoTamaño, precioP, cantidadPizza, agregarBebida, saborBebida, tipoBebida, precioBebida, cantidadBebida, agregarExtras, saborExtras, precioExtras, cantidadExtras, sub, montoDescuento, ivaMonto, total);
+                    imprimirTotales(subPizzas, subExtrasBebidas, montoDescuento, ivaMonto, total);
                     break;
                 
                 case 3 : 

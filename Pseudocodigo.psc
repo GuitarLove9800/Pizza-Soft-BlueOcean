@@ -173,30 +173,77 @@ Funcion precioP <- calcularPrecioPizza(precioSabor, tamañoProporcional)
 	precioP <- precioSabor * tamañoProporcional
 FinFuncion
 
-Funcion sub <- calcularSubtotal (cantidadP, precioP, cantidadB, precioBebida, cantidadE, precioExtras)
-	sub <- (cantidadP * precioP) + (cantidadB * precioBebida) + (cantidadE * precioExtras)
+Funcion subPizzas <- calcularSubtotalPizzas(cantidadPizzas, precioPizza)
+	subPizzas <- cantidadPizzas * precioPizza
 FinFuncion
 
-SubProceso Ticket(nombre, sabor, tipoTamaño, precioP, cantidadP, agregarBebida, saborBebida, tipoBebida, precioBebida, cantidadB, agregarExtras, saborExtras, precioExtras, cantidadE, sub, montoDescuento, ivaMonto, total)
+Funcion subExtrasBebidas <- calcularSubtotalExtrasBebidas(cantidadBebidas, precioBebida, cantidadExtras, precioExtra)
+	subExtrasBebidas <- (cantidadBebidas * precioBebida) + (cantidadExtras * precioExtra)
+FinFuncion
+
+Funcion sub <- calcularSubtotal(subtotalPizzas, subtotalExtrasBebidas)
+	sub <- subtotalPizzas + subtotalExtrasBebidas
+FinFuncion
+
+Funcion montoDescuento <- calcularDescuento(cantidadPizzas, subtotalPizzas)
+	Definir PORCENTAJE_DESCUENTO Como Real
+	PORCENTAJE_DESCUENTO <- 0.20
+	Si cantidadPizzas >= 2 Entonces
+		montoDescuento <- subtotalPizzas * PORCENTAJE_DESCUENTO
+	SiNo
+		montoDescuento <- 0
+	FinSi
+FinFuncion
+
+Funcion ivaMonto <- calcularIVA(subtotalGeneral, descuento)
+	Definir PORCENTAJE_IVA Como Real
+	PORCENTAJE_IVA <- 0.16
+	ivaMonto <- (subtotalGeneral - descuento) * PORCENTAJE_IVA
+FinFuncion
+
+Funcion total <- calcularTotal(subtotalGeneral, descuento, iva)
+	total <- (subtotalGeneral - descuento) + iva
+FinFuncion
+
+// --- TICKET MODULARIZADO EN 3 SUBPROCESOS ---
+
+SubProceso imprimirEncabezado(nombreCliente)
+	Definir clienteFinal Como Cadena
+	Si nombreCliente == "" Entonces
+		clienteFinal <- "Mostrador"
+	SiNo
+		clienteFinal <- nombreCliente
+	FinSi
+	
 	Mostrar "====================================="
 	Mostrar "  TICKET DE VENTA - PIZZA SOFT       "
 	Mostrar "====================================="
-	Mostrar "Nombre del cliente: ", nombre
-	Mostrar "Pizza: ", sabor, " ", tipoTamaño, " - Unitario: $", precioP
-	Mostrar "Numero de pizzas: ", cantidadP
-	Si agregarBebida == 1 Entonces
-		Mostrar "Bebida: ", saborBebida, " (", tipoBebida, ") - Unitario: $", precioBebida
-		Mostrar "Cantidad de bebida: ", cantidadB
-	FinSi
-	Si agregarExtras == 1 Entonces
-		Mostrar "Extra: ", saborExtras, " - Unitario: $", precioExtras
-		Mostrar "Numero de extras: ", cantidadE
-	FinSi
+	Mostrar "Cliente: ", clienteFinal
 	Mostrar "-------------------------------------"
-	Mostrar "Subtotal: $", sub
-	Mostrar "Descuento aplicado: $", montoDescuento
-	Mostrar "IVA (16%): $", ivaMonto
-	Mostrar "Total a pagar: $", total
+	Mostrar "DETALLE DE CONSUMO:"
+FinSubProceso
+
+SubProceso imprimirDetalle(cantidad, descripcion, precioUnitario)
+	Definir importe Como Real
+	Si cantidad > 0 Entonces
+		importe <- cantidad * precioUnitario
+		Mostrar " * ", descripcion
+		Mostrar "   Cant: ", cantidad, " | P.Unit: $", precioUnitario, " | Importe: $", importe
+	FinSi
+FinSubProceso
+
+SubProceso imprimirTotales(subtotalPizzas, subtotalExtrasBebidas, descuento, iva, total)
+	Definir subtotalGeneral Como Real
+	subtotalGeneral <- subtotalPizzas + subtotalExtrasBebidas
+	
+	Mostrar "-------------------------------------"
+	Mostrar "Subtotal Pizzas:         $", subtotalPizzas
+	Mostrar "Subtotal Bebidas/Extras: $", subtotalExtrasBebidas
+	Mostrar "Subtotal General:        $", subtotalGeneral
+	Mostrar "Descuento (20% Pizzas): -$", descuento
+	Mostrar "IVA (16%):               $", iva
+	Mostrar "====================================="
+	Mostrar "TOTAL A PAGAR:           $", total
 	Mostrar "====================================="
 FinSubProceso
 
@@ -207,9 +254,9 @@ FinSubProceso
 Algoritmo Pizzeria
 	Definir cantidadPizza, agregarBebida, tamañoBebida, cantidadBebida, agregarExtras, cantidadExtras como Entero
 	Definir nombre, tipoTamaño, sabor, saborBebida, tipoBebida, saborExtras como Cadena
-	Definir tamañoProporcional, precioSabor, precioP, precioBebida, precioExtras, sub, descuento, montoDescuento, ivaMonto, total como Real
+	Definir tamañoProporcional, precioSabor, precioP, precioBebida, precioExtras, sub, subPizzas, subExtrasBebidas, montoDescuento, ivaMonto, total como Real
 	
-	nombre <- "Mostrador"
+	nombre <- ""
 	agregarBebida <- 0
 	cantidadBebida <- 0
 	precioBebida <- 0
@@ -262,21 +309,29 @@ Algoritmo Pizzeria
 					cantidadExtras <- pedirCantidadExtras
 				FinSi
 				
+				// 1. Cálculos modularizados
 				precioP <- calcularPrecioPizza(precioSabor, tamañoProporcional)
-				sub <- calcularSubtotal (cantidadPizza, precioP, cantidadBebida, precioBebida, cantidadExtras, precioExtras)
+				subPizzas <- calcularSubtotalPizzas(cantidadPizza, precioP)
+				subExtrasBebidas <- calcularSubtotalExtrasBebidas(cantidadBebida, precioBebida, cantidadExtras, precioExtras)
+				sub <- calcularSubtotal(subPizzas, subExtrasBebidas)
 				
-				descuento <- 0.20
+				montoDescuento <- calcularDescuento(cantidadPizza, subPizzas)
+				ivaMonto <- calcularIVA(sub, montoDescuento)
+				total <- calcularTotal(sub, montoDescuento, ivaMonto)
 				
-				Si cantidadPizza >= 2 Entonces
-					montoDescuento <- sub * descuento
-				SiNo
-					montoDescuento <- 0
+				// 2. Impresión del Ticket dividido en 3 subprocesos
+				imprimirEncabezado(nombre)
+				imprimirDetalle(cantidadPizza, "Pizza " + sabor + " " + tipoTamaño, precioP)
+				
+				Si agregarBebida == 1 Entonces
+					imprimirDetalle(cantidadBebida, "Bebida " + saborBebida + " (" + tipoBebida + ")", precioBebida)
 				FinSi
 				
-				ivaMonto <- (sub - montoDescuento) * 0.16
-				total <- (sub - montoDescuento) + ivaMonto
+				Si agregarExtras == 1 Entonces
+					imprimirDetalle(cantidadExtras, "Extra " + saborExtras, precioExtras)
+				FinSi
 				
-				Ticket(nombre, sabor, tipoTamaño, precioP, cantidadPizza, agregarBebida, saborBebida, tipoBebida, precioBebida, cantidadBebida, agregarExtras, saborExtras, precioExtras, cantidadExtras, sub, montoDescuento, ivaMonto, total)
+				imprimirTotales(subPizzas, subExtrasBebidas, montoDescuento, ivaMonto, total)
 				
 			Caso 3: 
 				Mostrar "¡Gracias por usar el sistema de Pizza Soft!"
