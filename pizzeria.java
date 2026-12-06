@@ -135,6 +135,17 @@ public class pizzeria {
         }
     }
 
+    static String regisrtrarTelefono() {
+        String telefono;
+        while (true) {
+            System.out.println("Ingrese número de telefono (10 digitos):");
+            telefono = sc.nextLine().trim();
+            if (!telefono.isEmpty() && telefono.matches("^\\d{10}$")) {
+                return telefono;
+            }
+            System.out.println(ROJO + "Número de teléfono invalido. Solo se permiten números (sin letras ni símbolos ni espacios)."+ RESET);
+        }
+    }
     // ===== Menús Dinámicos, Precios y Nombres (Bloque 2 + Limpieza Bloque 1) =====
 
     static double proporcionTamanio(int opcionT) {
@@ -314,9 +325,9 @@ public class pizzeria {
 
     // --- TICKET MODULARIZADO EN 3 FUNCIONES ---
 
-    static void imprimirEncabezado(String nombreCliente) {
+    static void imprimirEncabezado(String nombreCliente, String registrarTelefono) {
         String clienteFinal = (nombreCliente == null || nombreCliente.trim().isEmpty()) ? "Mostrador" : nombreCliente;
-
+        String telefonoFinal = (registrarTelefono == null || registrarTelefono.trim().isEmpty()) ? "Mostrador" : registrarTelefono;
         System.out.println(CYAN + BOLD + "\n==================================================");
         System.out.println("  ____  _              ____         __ _   ");
         System.out.println(" |  _ \\(_)__________ _/ ___|  ___  / _| |_ ");
@@ -326,6 +337,7 @@ public class pizzeria {
         System.out.println("         S I S T E M A  D E  V E N T A S    ");
         System.out.println("==================================================" + RESET);
         System.out.println(AMARILLO + " Cliente: " + RESET + clienteFinal);
+        System.out.println(AMARILLO + " Teléfono: " + RESET + telefonoFinal);
         System.out.println(CYAN + "--------------------------------------------------" + RESET);
         System.out.println(BOLD + " DETALLE DE CONSUMO:" + RESET);
     }
@@ -356,7 +368,7 @@ public class pizzeria {
 
     // ===== Flujo de Pedido con Estado Reiniciado (Bloque 1) =====
 
-    static void tomarPedido(String nombre) {
+    static void tomarPedido(String nombre, String telefono) {
         int cantidadPizza;
         int agregarBebida = 0, cantidadBebida = 0;
         int agregarExtras = 0, cantidadExtras = 0;
@@ -431,7 +443,7 @@ public class pizzeria {
         total = calcularTotal(sub, montoDescuento, ivaMonto);
 
         // 2. Impresión del Ticket dividido en 3 partes
-        imprimirEncabezado(nombre);
+        imprimirEncabezado(nombre, telefono);
 
         if (cantidadPizza == 1) {
             imprimirDetalle(1, "Pizza " + sabor + " " + tipoTamaño, precioP);
@@ -456,15 +468,17 @@ public class pizzeria {
         if (iniciarSistema() == 1) {
             int opcionMenu;
             String nombre = "";
+            String telefono = "";
 
             do {
                 opcionMenu = menuPrincipal();
                 switch (opcionMenu) {
                     case 1:
                         nombre = registrarCliente();
+                        telefono = regisrtrarTelefono();
                         break;
                     case 2:
-                        tomarPedido(nombre);
+                        tomarPedido(nombre, telefono);
                         nombre = "";
                         break;
                     case 3:
