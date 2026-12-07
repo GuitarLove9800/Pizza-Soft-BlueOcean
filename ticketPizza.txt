@@ -1,0 +1,2 @@
+1;Anselmo;9993563920;2 pizza(s) | Bebidas: 2 | Extras: 1;488.62
+2;quinto;1029385392;1 pizza(s) | Bebidas: 1 | Extras: 17;960.48

@@ -386,8 +386,7 @@ public class pizzeria {
     // ===== Gestión de Arreglos, Búsqueda y Ordenamiento =====
 
     // Declaración de archivo
-    static final String ARCHIVO = "C:/java/ticketPizza.txt";
-
+    static final String ARCHIVO = "ticketPizza.txt";
 
     static void guardarPedido(String nombre, String tel, String resumen, double total) {
         if (totalRegistros >= MAX_REGISTROS) {
@@ -397,21 +396,27 @@ public class pizzeria {
         String clienteFinal = (nombre == null || nombre.trim().isEmpty()) ? "Mostrador" : nombre.trim();
         String telFinal = (tel == null || tel.trim().isEmpty()) ? "N/A" : tel.trim();
         
-        //Guarda en memoria (los arreglos actuales)
+        // Guarda en memoria
         clientes[totalRegistros] = clienteFinal;
         telefonos[totalRegistros] = telFinal;
         resumenPedidos[totalRegistros] = resumen;
         totalesPedidos[totalRegistros] = total;
         totalRegistros++;
 
-        //Guardar en el archivo
-        try (FileWriter fw = new FileWriter(ARCHIVO, true);
+        // Crea la carpeta C:/java automáticamente si no existe
+        File archivo = new File(ARCHIVO);
+        if (archivo.getParentFile() != null) {
+            archivo.getParentFile().mkdirs();
+        }
+
+        // Guardar en el archivo (usando Locale.US para evitar problemas con comas decimales)
+        try (FileWriter fw = new FileWriter(archivo, true);
             PrintWriter pw = new PrintWriter(fw)) {
-            pw.printf("%d;%s;%s;%s;%.2f%n",totalRegistros, clienteFinal, telFinal, resumen,total);
+            pw.printf(java.util.Locale.US, "%d;%s;%s;%s;%.2f%n", totalRegistros, clienteFinal, telFinal, resumen, total);
             System.out.println(VERDE + "Pedido guardado en memoria y en " + ARCHIVO + RESET);
-            } catch (IOException e) {
-                System.out.println(ROJO + "Guardado en memoria, pero hubo un error al escribir en el archivo: " + e.getMessage() + RESET);
-            }
+        } catch (IOException e) {
+            System.out.println(ROJO + "Error al escribir en el archivo: " + e.getMessage() + RESET);
+        }
     }
 
     static void consultarPedidos() {
@@ -446,39 +451,41 @@ public class pizzeria {
         System.out.print("Nombre del cliente a buscar: ");
         String buscado = sc.nextLine();
 
-        if (buscado == null || buscado.trim().isEmpty()) { //comprueba si esta vacio
+        if (buscado == null || buscado.trim().isEmpty()) {
             System.out.println(ROJO + "Ingresa un nombre de cliente válido." + RESET);
             return;
         }
-        String objetivo = buscado.trim(); //elimina espacios en el nombre de buscado (al inicio y al final)
+        String objetivo = buscado.trim().toLowerCase();
         File archivo = new File(ARCHIVO);
 
-        if (!archivo.exists() || archivo.length() == 0) { //comprueba que el archivo exista y tenga pedidos
+        if (!archivo.exists() || archivo.length() == 0) {
             System.out.println("No hay pedidos registrados en " + ARCHIVO);
             return;
         }
-        boolean encontrado = false; //para saber si al final del bucle hubo una coincidencia
+
+        boolean encontrado = false;
+        System.out.println("\n===== RESULTADOS DE BÚSQUEDA =====");
         try (BufferedReader br = new BufferedReader(new FileReader(archivo))) {
             String linea;
-            while ((linea = br.readLine()) != null) { // Lee el archivo hasta llegar al final (cuando readLine() devuelve null)
-                if (linea.trim().isEmpty()) { //comprueba si la linea esta vacia
-                    continue; //si la linea esta vacia pasa a la siguiente 
+            while ((linea = br.readLine()) != null) {
+                if (linea.trim().isEmpty()) {
+                    continue;
                 }
-            String[] partes = linea.split(";"); //separa por ;
-            if (partes.length >= 5 && partes[1].trim().equalsIgnoreCase(objetivo)) { //ignora si son mayusculas o minusculas
-                    // partes.length >= 5 evita errores si alguna línea está incompleta o mal formada, por si falta alguna informacion
+                String[] partes = linea.split(";");
+                // Ahora busca coincidencias parciales sin importar mayúsculas/minúsculas
+                if (partes.length >= 5 && partes[1].trim().toLowerCase().contains(objetivo)) {
                     System.out.printf("Pedido #%s | Cliente: %s | Tel: %s | Resumen: %s | Total: $%s%n",
-                            partes[0].trim(), //número de pedido
-                            partes[1].trim(), //cliente
-                            partes[2].trim(), //telefono
-                            partes[3].trim(), //resumen
-                            partes[4].trim()); //total
+                            partes[0].trim(),
+                            partes[1].trim(),
+                            partes[2].trim(),
+                            partes[3].trim(),
+                            partes[4].trim());
                     encontrado = true;
                 }
             }
 
             if (!encontrado) {
-                System.out.println("No se encontraron pedidos para el cliente: " + objetivo);
+                System.out.println(AMARILLO + "No se encontraron pedidos para el cliente: " + buscado.trim() + RESET);
             }
         } catch (IOException e) {
             System.out.println(ROJO + "Error al leer el archivo: " + e.getMessage() + RESET);
@@ -486,21 +493,52 @@ public class pizzeria {
     }
 
     static void ordenarPedidosPorTotal() {
+        if (totalRegistros == 0) {
+            System.out.println(AMARILLO + "No hay pedidos en memoria para ordenar." + RESET);
+            return;
+        }
+
+        // 1. Ordenamiento Bubble Sort
         for (int i = 0; i < totalRegistros - 1; i++) {
             for (int j = 0; j < totalRegistros - i - 1; j++) {
                 if (totalesPedidos[j] > totalesPedidos[j + 1]) {
-                    intercambiarRegistros(j, j + 1);
+                    String tempC = clientes[j];
+                    clientes[j] = clientes[j + 1];
+                    clientes[j + 1] = tempC;
+
+                    String tempTel = telefonos[j];
+                    telefonos[j] = telefonos[j + 1];
+                    telefonos[j + 1] = tempTel;
+
+                    String tempR = resumenPedidos[j];
+                    resumenPedidos[j] = resumenPedidos[j + 1];
+                    resumenPedidos[j + 1] = tempR;
+
+                    double tempTot = totalesPedidos[j];
+                    totalesPedidos[j] = totalesPedidos[j + 1];
+                    totalesPedidos[j + 1] = tempTot;
                 }
             }
         }
-        System.out.println(VERDE + "Pedidos ordenados por total (menor a mayor)." + RESET);
-    }
 
-    static void intercambiarRegistros(int a, int b) {
-        String tempC = clientes[a]; clientes[a] = clientes[b]; clientes[b] = tempC;
-        String tempTel = telefonos[a]; telefonos[a] = telefonos[b]; telefonos[b] = tempTel;
-        String tempR = resumenPedidos[a]; resumenPedidos[a] = resumenPedidos[b]; resumenPedidos[b] = tempR;
-        double tempTot = totalesPedidos[a]; totalesPedidos[a] = totalesPedidos[b]; totalesPedidos[b] = tempTot;
+        // 2. Mostrar los pedidos ya ordenados en la consola
+        System.out.println(VERDE + "\n===== PEDIDOS ORDENADOS POR TOTAL (MENOR A MAYOR) =====" + RESET);
+        for (int i = 0; i < totalRegistros; i++) {
+            System.out.printf("Pedido #%d | Cliente: %s | Tel: %s | Resumen: %s | Total: $%.2f%n",
+                    (i + 1), clientes[i], telefonos[i], resumenPedidos[i], totalesPedidos[i]);
+        }
+
+        // 3. Sobrescribir el archivo .txt (el 'false' en FileWriter reemplaza el contenido anterior)
+        try (FileWriter fw = new FileWriter(ARCHIVO, false);
+            PrintWriter pw = new PrintWriter(fw)) {
+            for (int i = 0; i < totalRegistros; i++) {
+                pw.printf(java.util.Locale.US, "%d;%s;%s;%s;%.2f%n",
+                        (i + 1), clientes[i], telefonos[i], resumenPedidos[i], totalesPedidos[i]);
+            }
+            System.out.println(VERDE + "Archivo " + ARCHIVO + " actualizado con el nuevo orden." + RESET);
+        } catch (IOException e) {
+            System.out.println(ROJO + "Error al actualizar el archivo: " + e.getMessage() + RESET);
+        }
     }
 
     // ===== Flujo de Pedido con Estado Reiniciado (Bloque 1) =====
