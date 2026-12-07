@@ -1,101 +1,174 @@
 // ==========================================
-// FUNCIONES Y SUBPROCESOS (Nombres corregidos)
+// FUNCIONES Y SUBPROCESOS (Integración Fase 2)
 // ==========================================
 
+SubProceso mostrarBienvenida
+	Escribir "============================================================"
+	Escribir "               ____  _              ____         __ _       "
+	Escribir "              |  _ \(_)__________ _/ ___|  ___  / _| |_     "
+	Escribir "              | |_) | |_  /_  / _` \___ \ / _ \| |_| __|    "
+	Escribir "              |  __/| |/ / / / (_| |___) | (_) |  _| |_     "
+	Escribir "              |_|   |_/__/___\__,_|____/ \___/|_|  \__|     "
+	Escribir "============================================================"
+	Escribir "           ¡BIENVENIDO A PIZZA SOFT BY BLUEOCEAN!           "
+	Escribir ""
+FinSubProceso
+
+Funcion valor <- leerEntero(minimo, maximo)
+	Definir valor Como Entero
+	Repetir
+		Leer valor
+		Si valor < minimo O valor > maximo Entonces
+			Mostrar "Entrada inválida. Ingrese un número entre ", minimo, " y ", maximo, ":"
+		FinSi
+	Hasta Que valor >= minimo Y valor <= maximo
+FinFuncion
+
+Funcion resp <- iniciarSistema
+	Definir resp Como Entero
+	Escribir "¿Desea iniciar el sistema de ventas? (1 para Sí, 2 para No): "
+	resp <- leerEntero(1, 2)
+FinFuncion
+
 Funcion opcionMenu <- menuPrincipal
+	Definir opcionMenu Como Entero
 	Mostrar "====================================="
 	Mostrar "Pizza Soft by BlueOcean - Menú"
-	Mostrar "1. Registrar cliente"
-	Mostrar "2. Realizar pedido"
-	Mostrar "3. Salir"
-	Mostrar "Seleccione una opcion:"
-	Leer opcionMenu
+	Mostrar "1. Registrar Cliente"
+	Mostrar "2. Realizar Pedido"
+	Mostrar "3. Consultar Pedidos"
+	Mostrar "4. Buscar Pedido por Cliente"
+	Mostrar "5. Ordenar Pedidos por Total"
+	Mostrar "6. Salir"
+	Mostrar "Seleccione una opción:"
+	opcionMenu <- leerEntero(1, 6)
 FinFuncion
 
 Funcion nombreCliente <- registrarCliente
-	Mostrar "===== REGISTRO DE CLIENTE ====="
-	Mostrar "Ingrese nombre:"
-	Leer nombreCliente
+	Definir nombreCliente, letrasValidas, letra Como Cadena
+	Definir i, j Como Entero
+	Definir esValido, encontrada, tieneLetra Como Logico
+	letrasValidas <- "abcdefghijklmnñopqrstuvwxyzABCDEFGHIJKLMNÑOPQRSTUVWXYZáéíóúÁÉÍÓÚ "
+	Escribir "===== REGISTRO DE CLIENTE ====="
+	Repetir
+		Escribir Sin Saltar "Ingrese nombre: "
+		Leer nombreCliente
+		esValido <- Verdadero
+		tieneLetra <- Falso
+		Si Longitud(nombreCliente) = 0 Entonces
+			esValido <- Falso
+		SiNo
+			Para i <- 1 Hasta Longitud(nombreCliente) Hacer
+				letra <- Subcadena(nombreCliente, i, i)
+				Si letra <> " " Entonces
+					tieneLetra <- Verdadero
+				FinSi
+				encontrada <- Falso
+				Para j <- 1 Hasta Longitud(letrasValidas) Hacer
+					Si letra = Subcadena(letrasValidas, j, j) Entonces
+						encontrada <- Verdadero
+					FinSi
+				FinPara
+				Si No encontrada Entonces
+					esValido <- Falso
+				FinSi
+			FinPara
+		FinSi
+		Si No esValido O No tieneLetra Entonces
+			Mostrar "Nombre inválido. Solo se permiten letras y espacios (sin números ni símbolos)."
+		FinSi
+	Hasta Que esValido Y tieneLetra
 FinFuncion
 
-Funcion opcionTamaños <- menuTamaños
+Funcion telefono <- registrarTelefono
+	Definir telefono Como Cadena
+	Definir i Como Entero
+	Definir esValido Como Logico
+	Repetir
+		Escribir "Ingrese número de teléfono (10 dígitos):"
+		Leer telefono
+		esValido <- Verdadero
+		Si Longitud(telefono) <> 10 Entonces
+			esValido <- Falso
+		SiNo
+			Para i <- 1 Hasta 10 Hacer
+				Si Subcadena(telefono, i, i) < "0" O Subcadena(telefono, i, i) > "9" Entonces
+					esValido <- Falso
+				FinSi
+			FinPara
+		FinSi
+		Si No esValido Entonces
+			Mostrar "Número de teléfono inválido. Solo se permiten 10 números."
+		FinSi
+	Hasta Que esValido
+FinFuncion
+
+SubProceso mostrarTamanios
+	Definir i Como Entero
 	Mostrar "===== MENU DE PIZZAS ====="
 	Mostrar "Tamaños:"
-	Mostrar "1. Pizzeta (20cm diámetro)"
-	Mostrar "2. Personal (25cm diámetro)"
-	Mostrar "3. Pequeña (30cm diámetro)"
-	Mostrar "4. Mediana (35cm diámetro)"
-	Mostrar "5. Grande (40cm diámetro)"
-	Mostrar "6. Jumbo (50cm diámetro)"
-	Mostrar "Seleccione el numero de tamaño:"
-	Leer opcionTamaños
-FinFuncion
+	Para i <- 1 Hasta 6 Con Paso 1 Hacer
+		Escribir i, ". ", nombreTamanio(i), " (factor x", proporcionTamanio(i), ")"
+	FinPara
+FinSubProceso
 
-Funcion tamañoProporcional <- proporcionTamaño(opcionTamaños)
-	Segun opcionTamaños
-		Caso 1: tamañoProporcional <- 0.3265
-		Caso 2: tamañoProporcional <- 0.51
-		Caso 3: tamañoProporcional <- 0.7347
-		Caso 4: tamañoProporcional <- 1
-		Caso 5: tamañoProporcional <- 1.306	
-		Caso 6: tamañoProporcional <- 2.0408
-		De Otro Modo: 
-			Mostrar "Opcion no valida. Se asigna Mediana por defecto."
-			tamañoProporcional <- 1
+Funcion tamanioProporcional <- proporcionTamanio(opcionT)
+	Definir tamanioProporcional Como Real
+	Segun opcionT Hacer
+		Caso 1: tamanioProporcional <- 0.3265
+		Caso 2: tamanioProporcional <- 0.51
+		Caso 3: tamanioProporcional <- 0.7347
+		Caso 4: tamanioProporcional <- 1
+		Caso 5: tamanioProporcional <- 1.306
+		Caso 6: tamanioProporcional <- 2.0408
+		De Otro Modo: tamanioProporcional <- 0
 	FinSegun
 FinFuncion
 
-Funcion tipoTamaño <- nombreTamaño (opcionTamaños)
-	Segun opcionTamaños 
-		Caso 1: tipoTamaño <- "Pizzeta (20cm diámetro)"
-		Caso 2: tipoTamaño <- "Personal (25cm diámetro)"
-		Caso 3: tipoTamaño <- "Pequeña (30cm diámetro)"
-		Caso 4: tipoTamaño <- "Mediana (35cm diámetro)"
-		Caso 5: tipoTamaño <- "Grande (40cm diámetro)"	
-		Caso 6: tipoTamaño <- "Jumbo (50cm diámetro)"
-		De Otro Modo: tipoTamaño <- "Mediana (35cm diámetro)"
+Funcion tipoTamanio <- nombreTamanio(opcionT)
+	Definir tipoTamanio Como Cadena
+	Segun opcionT Hacer
+		Caso 1: tipoTamanio <- "Pizzeta (20cm diámetro)"
+		Caso 2: tipoTamanio <- "Personal (25cm diámetro)"
+		Caso 3: tipoTamanio <- "Pequeña (30cm diámetro)"
+		Caso 4: tipoTamanio <- "Mediana (35cm diámetro)"
+		Caso 5: tipoTamanio <- "Grande (40cm diámetro)"
+		Caso 6: tipoTamanio <- "Jumbo (50cm diámetro)"
+		De Otro Modo: tipoTamanio <- ""
 	FinSegun
 FinFuncion
 
 Funcion cantidadP <- pedirCantidadPizza
+	Definir cantidadP Como Entero
 	Mostrar "¿Cuántas pizzas?"
-	Leer cantidadP
-	Mientras cantidadP <= 0 Hacer
-		Mostrar "Debe ser al menos 1. Intenta de nuevo:"
-		Leer cantidadP
-	FinMientras
+	cantidadP <- leerEntero(1, 999)
 FinFuncion
 
-Funcion opcionPizzas <- menuSaborPizza
-	Mostrar "Sabores de Pizza:"
-	Mostrar "1. Pepperoni"
-	Mostrar "2. Hawaiana"
-	Mostrar "3. Al pastor"
-	Mostrar "4. Cuatro quesos"
-	Mostrar "5. Mexicana"
-	Mostrar "6. BBQ Chicken"
-	Mostrar "7. Especial de la Casa"
-	Mostrar "Seleccione el sabor de la pizza:"
-	Leer opcionPizzas
-FinFuncion
+SubProceso mostrarSabor
+	Definir i Como Entero
+	Mostrar "Sabores de Pizza (precio base Mediana):"
+	Para i <- 1 Hasta 7 Con Paso 1 Hacer
+		Escribir i, ". ", nombreSabor(i), " - $", saborPrecio(i)
+	FinPara
+FinSubProceso
 
-Funcion precioSabor <- saborPrecio (opcionPizzas)
-	Segun opcionPizzas
+Funcion precioSabor <- saborPrecio(opcionS)
+	Definir precioSabor Como Real
+	Segun opcionS Hacer
 		Caso 1: precioSabor <- 100
-		Caso 2: precioSabor <- 500
+		Caso 2: precioSabor <- 149
 		Caso 3: precioSabor <- 133
 		Caso 4: precioSabor <- 125
 		Caso 5: precioSabor <- 139
 		Caso 6: precioSabor <- 146
 		Caso 7: precioSabor <- 149
-		De Otro Modo: 
-			Mostrar "Sabor no encontrado. Se asigna Pepperoni por defecto."
-			precioSabor <- 100
+		De Otro Modo: precioSabor <- 0
 	FinSegun
 FinFuncion
 
-Funcion sabor <- nombreSabor (opcionPizzas)
-	Segun opcionPizzas
+Funcion sabor <- nombreSabor(opcionS)
+	Definir sabor Como Cadena
+	Segun opcionS Hacer
 		Caso 1: sabor <- "Pepperoni"
 		Caso 2: sabor <- "Hawaiana"
 		Caso 3: sabor <- "Al pastor"
@@ -103,74 +176,80 @@ Funcion sabor <- nombreSabor (opcionPizzas)
 		Caso 5: sabor <- "Mexicana"
 		Caso 6: sabor <- "BBQ Chicken"
 		Caso 7: sabor <- "Especial de la Casa"
-		De Otro Modo: sabor <- "Pepperoni"
+		De Otro Modo: sabor <- ""
 	FinSegun
 FinFuncion
 
-Funcion opcionBebida <- menuBebida
+SubProceso mostrarBebidas
+	Definir i Como Entero
 	Mostrar "Bebidas:"
-	Mostrar "1. De sabor"
-	Mostrar "2. Coca Cola"
-	Mostrar "3. Agua"
-	Mostrar "Seleccione una bebida:"
-	Leer opcionBebida
-FinFuncion
+	Para i <- 1 Hasta 3 Con Paso 1 Hacer
+		Escribir i, ". ", nombreBebida(i)
+	FinPara
+FinSubProceso
 
-Funcion saborBebida <- nombreBebida(opcionBebida)
-	Segun opcionBebida
+Funcion saborBebida <- nombreBebida(opcionB)
+	Definir saborBebida Como Cadena
+	Segun opcionB Hacer
 		Caso 1: saborBebida <- "De sabor"
 		Caso 2: saborBebida <- "Coca Cola"
 		Caso 3: saborBebida <- "Agua"
-		De Otro Modo: saborBebida <- "No disponible"
+		De Otro Modo: saborBebida <- ""
 	FinSegun
 FinFuncion
 
-Funcion tamañoBebida <- menuTamañoBebida
+SubProceso mostrarTamanioBebida
+	Definir i Como Entero
 	Mostrar "Tamaños de bebida:"
-	Mostrar "1. 600 ml"
-	Mostrar "2. 2 L"
-	Leer tamañoBebida
-FinFuncion
+	Para i <- 1 Hasta 2 Con Paso 1 Hacer
+		Escribir i, ". ", tipodeBebida(i), " - $", valorBebida(i)
+	FinPara
+FinSubProceso
 
-Funcion precioBebida <- valorBebida (tamañoBebida)
-	Segun tamañoBebida
+Funcion precioBebida <- valorBebida(opcionV)
+	Definir precioBebida Como Real
+	Segun opcionV Hacer
 		Caso 1: precioBebida <- 12
 		Caso 2: precioBebida <- 40
 		De Otro Modo: precioBebida <- 0
 	FinSegun
 FinFuncion
 
-Funcion tipoBebida <- tipodeBebida(tamañoBebida)
-	Segun tamañoBebida
+Funcion tipoBebida <- tipodeBebida(opcionV)
+	Definir tipoBebida Como Cadena
+	Segun opcionV Hacer
 		Caso 1: tipoBebida <- "600ml"
 		Caso 2: tipoBebida <- "2L"
-		De Otro Modo: tipoBebida <- "N/A"
+		De Otro Modo: tipoBebida <- ""
 	FinSegun
 FinFuncion
 
 Funcion cantidadB <- pedirCantidadBebida
-	Mostrar "¿Cuantas bebidas?"
-	Leer cantidadB
+	Definir cantidadB Como Entero
+	Mostrar "¿Cuántas bebidas?"
+	cantidadB <- leerEntero(1, 999)
 FinFuncion
 
-Funcion opcionExtras <- menuExtras
+SubProceso mostrarExtras
+	Definir i Como Entero
 	Mostrar "Extras:"
-	Mostrar "1. Pan de ajo"
-	Mostrar "2. Dedos de queso"
-	Mostrar "Seleccione un extra:"
-	Leer opcionExtras
-FinFuncion
+	Para i <- 1 Hasta 2 Con Paso 1 Hacer
+		Escribir i, ". ", nombreExtras(i), " - $", valorExtra(i)
+	FinPara
+FinSubProceso
 
-Funcion saborExtras <- nombreExtras(opcionExtras)
-	Segun opcionExtras
+Funcion saborExtras <- nombreExtras(opcionE)
+	Definir saborExtras Como Cadena
+	Segun opcionE Hacer
 		Caso 1: saborExtras <- "Pan de ajo"
 		Caso 2: saborExtras <- "Dedos de queso"
-		De Otro Modo: saborExtras <- "No disponible"
+		De Otro Modo: saborExtras <- ""
 	FinSegun
 FinFuncion
 
-Funcion precioExtras <- valorExtra(opcionExtras)
-	Segun opcionExtras
+Funcion precioExtras <- valorExtra(opcionE)
+	Definir precioExtras Como Real
+	Segun opcionE Hacer
 		Caso 1: precioExtras <- 31
 		Caso 2: precioExtras <- 39
 		De Otro Modo: precioExtras <- 0
@@ -178,119 +257,340 @@ Funcion precioExtras <- valorExtra(opcionExtras)
 FinFuncion
 
 Funcion cantidadE <- pedirCantidadExtras
-	Mostrar "¿Cuantos extras?"
-	Leer cantidadE
+	Definir cantidadE Como Entero
+	Mostrar "¿Cuántos extras?"
+	cantidadE <- leerEntero(1, 999)
 FinFuncion
 
-Funcion precioP <- calcularPrecioPizza(precioSabor, tamañoProporcional)
-	precioP <- precioSabor * tamañoProporcional
+// --- MÓDULO FINANCIERO ---
+
+Funcion precioP <- calcularPrecioPizza(precioSabor, tamanioProporcional)
+	Definir precioP Como Real
+	precioP <- precioSabor * tamanioProporcional
 FinFuncion
 
-Funcion sub <- calcularSubtotal (cantidadP, precioP, cantidadB, precioBebida, cantidadE, precioExtras)
-	sub <- (cantidadP * precioP) + (cantidadB * precioBebida) + (cantidadE * precioExtras)
+Funcion subPizzas <- calcularSubtotalPizzas(cantidadPizzas, precioPizza)
+	Definir subPizzas Como Real
+	subPizzas <- cantidadPizzas * precioPizza
 FinFuncion
 
-SubProceso Ticket(nombre, sabor, tipoTamaño, precioP, cantidadP, agregarBebida, saborBebida, tipoBebida, precioBebida, cantidadB, agregarExtras, saborExtras, precioExtras, cantidadE, sub, montoDescuento, ivaMonto, total)
+Funcion subExtrasBebidas <- calcularSubtotalExtrasBebidas(cantidadBebidas, precioBebida, cantidadExtras, precioExtra)
+	Definir subExtrasBebidas Como Real
+	subExtrasBebidas <- (cantidadBebidas * precioBebida) + (cantidadExtras * precioExtra)
+FinFuncion
+
+Funcion sub <- calcularSubtotal(subtotalPizzas, subtotalExtrasBebidas)
+	Definir sub Como Real
+	sub <- subtotalPizzas + subtotalExtrasBebidas
+FinFuncion
+
+Funcion montoDescuento <- calcularDescuento(cantidadPizzas, subtotalPizzas)
+	Definir montoDescuento, PORCENTAJE_DESCUENTO Como Real
+	PORCENTAJE_DESCUENTO <- 0.20
+	Si cantidadPizzas >= 2 Entonces
+		montoDescuento <- subtotalPizzas * PORCENTAJE_DESCUENTO
+	SiNo
+		montoDescuento <- 0
+	FinSi
+FinFuncion
+
+Funcion ivaMonto <- calcularIVA(subtotalGeneral, descuento)
+	Definir ivaMonto, PORCENTAJE_IVA Como Real
+	PORCENTAJE_IVA <- 0.16
+	ivaMonto <- (subtotalGeneral - descuento) * PORCENTAJE_IVA
+FinFuncion
+
+Funcion total <- calcularTotal(subtotalGeneral, descuento, iva)
+	Definir total Como Real
+	total <- (subtotalGeneral - descuento) + iva
+FinFuncion
+
+// --- TICKET MODULARIZADO EN 3 SUBPROCESOS ---
+
+SubProceso imprimirEncabezado(nombreCliente, telefonoCliente)
+	Definir clienteFinal, telefonoFinal Como Cadena
+	Si nombreCliente = "" Entonces
+		clienteFinal <- "Mostrador"
+	SiNo
+		clienteFinal <- nombreCliente
+	FinSi
+	Si telefonoCliente = "" Entonces
+		telefonoFinal <- "Mostrador"
+	SiNo
+		telefonoFinal <- telefonoCliente
+	FinSi
+
 	Mostrar "====================================="
 	Mostrar "  TICKET DE VENTA - PIZZA SOFT       "
 	Mostrar "====================================="
-	Mostrar "Nombre del cliente: ", nombre
-	Mostrar "Pizza: ", sabor, " ", tipoTamaño, " - Unitario: $", precioP
-	Mostrar "Numero de pizzas: ", cantidadP
-	Si agregarBebida == 1 Entonces
-		Mostrar "Bebida: ", saborBebida, " (", tipoBebida, ") - Unitario: $", precioBebida
-		Mostrar "Cantidad de bebida: ", cantidadB
-	FinSi
-	Si agregarExtras == 1 Entonces
-		Mostrar "Extra: ", saborExtras, " - Unitario: $", precioExtras
-		Mostrar "Numero de extras: ", cantidadE
-	FinSi
+	Mostrar "Cliente: ", clienteFinal
+	Mostrar "Teléfono: ", telefonoFinal
 	Mostrar "-------------------------------------"
-	Mostrar "Subtotal: $", sub
-	Mostrar "Descuento aplicado: $", montoDescuento
-	Mostrar "IVA (16%): $", ivaMonto
-	Mostrar "Total a pagar: $", total
+	Mostrar "DETALLE DE CONSUMO:"
+FinSubProceso
+
+SubProceso imprimirDetalle(cantidad, descripcion, precioUnitario)
+	Definir importe Como Real
+	Si cantidad > 0 Entonces
+		importe <- cantidad * precioUnitario
+		Mostrar " * ", descripcion
+		Mostrar "   Cant: ", cantidad, " | P.Unit: $", redon(precioUnitario * 100) / 100, " | Importe: $", redon(importe * 100) / 100
+	FinSi
+FinSubProceso
+
+SubProceso imprimirTotales(subtotalPizzas, subtotalExtrasBebidas, descuento, iva, total)
+	Definir subtotalGeneral Como Real
+	subtotalGeneral <- subtotalPizzas + subtotalExtrasBebidas
+
+	Mostrar "-------------------------------------"
+	Mostrar "Subtotal Pizzas:         $", redon(subtotalPizzas * 100) / 100
+	Mostrar "Subtotal Bebidas/Extras: $", redon(subtotalExtrasBebidas * 100) / 100
+	Mostrar "Subtotal General:        $", redon(subtotalGeneral * 100) / 100
+	Mostrar "Descuento (20% Pizzas): -$", redon(descuento * 100) / 100
+	Mostrar "IVA (16%):               $", redon(iva * 100) / 100
+	Mostrar "====================================="
+	Mostrar "TOTAL A PAGAR:           $", redon(total * 100) / 100
 	Mostrar "====================================="
 FinSubProceso
 
+// --- GESTIÓN DE ARREGLOS, BÚSQUEDA Y ORDENAMIENTO ---
 
-// ==========================================
-// ALGORITMO PRINCIPAL
-// ==========================================
-Algoritmo Pizzeria
-	Definir opcionMenu, opcionTamaños, cantidadPizza, opcionPizzas, agregarBebida, opcionBebida, tamañoBebida, cantidadBebida, agregarExtras, opcionExtras, cantidadExtras como Entero
-	Definir nombre, tipoTamaño, sabor, saborBebida, tipoBebida, saborExtras como Cadena
-	Definir tamañoProporcional, precioSabor, precioP, precioBebida, precioExtras, sub, descuento, montoDescuento, ivaMonto, total como Real
+SubProceso guardarPedido(clientes, telefonos, resumenPedidos, totalesPedidos, totalRegistros Por Referencia, nombre, tel, resumen, total)
+	Definir clienteFinal, telFinal Como Cadena
+	Si totalRegistros >= 50 Entonces
+		Mostrar "Memoria llena. No se pudo guardar el registro."
+	SiNo
+		Si nombre = "" Entonces
+			clienteFinal <- "Mostrador"
+		SiNo
+			clienteFinal <- nombre
+		FinSi
+		Si tel = "" Entonces
+			telFinal <- "N/A"
+		SiNo
+			telFinal <- tel
+		FinSi
+		
+		totalRegistros <- totalRegistros + 1
+		clientes[totalRegistros] <- clienteFinal
+		telefonos[totalRegistros] <- telFinal
+		resumenPedidos[totalRegistros] <- resumen
+		totalesPedidos[totalRegistros] <- total
+		Mostrar "Pedido guardado en memoria."
+	FinSi
+FinSubProceso
 
-	nombre <- "Mostrador"
+SubProceso consultarPedidos(clientes, telefonos, resumenPedidos, totalesPedidos, totalRegistros)
+	Definir i Como Entero
+	Mostrar ""
+	Mostrar "===== LISTA DE PEDIDOS ====="
+	Si totalRegistros = 0 Entonces
+		Mostrar "No hay pedidos registrados."
+	SiNo
+		Para i <- 1 Hasta totalRegistros Con Paso 1 Hacer
+			Mostrar i, ". Cliente: ", clientes[i], " | Tel: ", telefonos[i], " | ", resumenPedidos[i], " | Total: $", redon(totalesPedidos[i] * 100) / 100
+		FinPara
+	FinSi
+FinSubProceso
+
+Funcion pos <- buscarPorCliente(clientes, totalRegistros, buscado)
+	Definir pos, i Como Entero
+	pos <- -1
+	Para i <- 1 Hasta totalRegistros Con Paso 1 Hacer
+		Si Minusculas(clientes[i]) = Minusculas(buscado) Entonces
+			pos <- i
+		FinSi
+	FinPara
+FinFuncion
+
+SubProceso ejecutarBusqueda(clientes, telefonos, resumenPedidos, totalesPedidos, totalRegistros)
+	Definir buscado Como Cadena
+	Definir pos Como Entero
+	Escribir Sin Saltar "Ingrese el nombre del cliente a buscar: "
+	Leer buscado
+	pos <- buscarPorCliente(clientes, totalRegistros, buscado)
+	Si pos <> -1 Entonces
+		Mostrar "Encontrado -> Cliente: ", clientes[pos], " | Tel: ", telefonos[pos], " | ", resumenPedidos[pos], " | Total: $", redon(totalesPedidos[pos] * 100) / 100
+	SiNo
+		Mostrar "Aviso: No se encontró ningún pedido para ese cliente."
+	FinSi
+FinSubProceso
+
+SubProceso intercambiarRegistros(clientes, telefonos, resumenPedidos, totalesPedidos, a, b)
+	Definir tempC, tempTel, tempR Como Cadena
+	Definir tempTot Como Real
+	
+	tempC <- clientes[a]; clientes[a] <- clientes[b]; clientes[b] <- tempC
+	tempTel <- telefonos[a]; telefonos[a] <- telefonos[b]; telefonos[b] <- tempTel
+	tempR <- resumenPedidos[a]; resumenPedidos[a] <- resumenPedidos[b]; resumenPedidos[b] <- tempR
+	tempTot <- totalesPedidos[a]; totalesPedidos[a] <- totalesPedidos[b]; totalesPedidos[b] <- tempTot
+FinSubProceso
+
+SubProceso ordenarPedidosPorTotal(clientes, telefonos, resumenPedidos, totalesPedidos, totalRegistros)
+	Definir i, j Como Entero
+	Si totalRegistros > 1 Entonces
+		Para i <- 1 Hasta totalRegistros - 1 Con Paso 1 Hacer
+			Para j <- 1 Hasta totalRegistros - i Con Paso 1 Hacer
+				Si totalesPedidos[j] > totalesPedidos[j + 1] Entonces
+					intercambiarRegistros(clientes, telefonos, resumenPedidos, totalesPedidos, j, j + 1)
+				FinSi
+			FinPara
+		FinPara
+	FinSi
+	Mostrar "Pedidos ordenados por total (menor a mayor)."
+FinSubProceso
+
+// --- FLUJO DE PEDIDO CON ESTADO REINICIADO ---
+
+SubProceso tomarPedido(nombre, telefono, clientes, telefonos, resumenPedidos, totalesPedidos, totalRegistros Por Referencia)
+	Definir opcionT, opcionS, opcionB, opcionV, opcionE, i Como Entero
+	Definir cantidadPizza, agregarBebida, cantidadBebida, agregarExtras, cantidadExtras Como Entero
+	Definir tipoTamanio, sabor, detallePizzas, saborBebida, tipoBebida, saborExtras, resumen Como Cadena
+	Definir tamanioProporcional, precioSabor, precioP, subPizzas, precioBebida, precioExtras, subExtrasBebidas, sub, montoDescuento, ivaMonto, total Como Real
+
+	tipoTamanio <- ""
+	sabor <- ""
+	detallePizzas <- ""
+	subPizzas <- 0
+
 	agregarBebida <- 0
 	cantidadBebida <- 0
 	precioBebida <- 0
 	saborBebida <- "Ninguna"
 	tipoBebida <- "Ninguno"
-	
+
 	agregarExtras <- 0
 	cantidadExtras <- 0
 	precioExtras <- 0
 	saborExtras <- "Ninguno"
 
-	Repetir
-		opcionMenu <- menuPrincipal
-		Segun opcionMenu
-			Caso 1:
-				nombre <- registrarCliente
-				
-			Caso 2: 
-				opcionTamaños <- menuTamaños
-				tamañoProporcional <- proporcionTamaño(opcionTamaños)
-				tipoTamaño <- nombreTamaño (opcionTamaños)
-				cantidadPizza <- pedirCantidadPizza
-				
-				opcionPizzas <- menuSaborPizza
-				precioSabor <- saborPrecio (opcionPizzas)
-				sabor <- nombreSabor (opcionPizzas)
-				
-				Mostrar "¿Desea agregar bebidas? (Escriba 1 para Sí, otro número para No):"
-				Leer agregarBebida
-				Si (agregarBebida == 1) Entonces
-					opcionBebida <- menuBebida
-					saborBebida <- nombreBebida(opcionBebida)
-					tamañoBebida <- menuTamañoBebida
-					precioBebida <- valorBebida (tamañoBebida)
-					tipoBebida <- tipodeBebida(tamañoBebida)
-					cantidadBebida <- pedirCantidadBebida
-				FinSi
-				
-				Mostrar "¿Desea agregar extras? (Escriba 1 para Sí, otro número para No):"
-				Leer agregarExtras
-				Si (agregarExtras == 1) Entonces
-					opcionExtras <- menuExtras
-					saborExtras <- nombreExtras(opcionExtras)
-					precioExtras <- valorExtra(opcionExtras)
-					cantidadExtras <- pedirCantidadExtras
-				FinSi
-				
-				precioP <- calcularPrecioPizza(precioSabor, tamañoProporcional)
-				sub <- calcularSubtotal (cantidadPizza, precioP, cantidadBebida, precioBebida, cantidadExtras, precioExtras)
-				
-				descuento <- 0.20
-				
-				Si cantidadPizza >= 2 Entonces
-					montoDescuento <- sub * descuento
-				SiNo
-					montoDescuento <- 0
-				FinSi
-				
-				ivaMonto <- (sub - montoDescuento) * 0.16
-				total <- (sub - montoDescuento) + ivaMonto
-				
-				Ticket(nombre, sabor, tipoTamaño, precioP, cantidadPizza, agregarBebida, saborBebida, tipoBebida, precioBebida, cantidadBebida, agregarExtras, saborExtras, precioExtras, cantidadExtras, sub, montoDescuento, ivaMonto, total)
-				
-			Caso 3: 
-				Mostrar "¡Gracias por usar el sistema de Pizza Soft!"
-				
-			De Otro Modo: 
-				Mostrar "Opción no válida, intente de nuevo."
-		FinSegun
-Hasta Que opcionMenu == 3
+	cantidadPizza <- pedirCantidadPizza
+
+	Para i <- 1 Hasta cantidadPizza Con Paso 1 Hacer
+		Mostrar ""
+		Mostrar "--- Pizza ", i, " de ", cantidadPizza, " ---"
+		mostrarTamanios
+		Mostrar "Seleccione el número de tamaño:"
+		opcionT <- leerEntero(1, 6)
+		tamanioProporcional <- proporcionTamanio(opcionT)
+		tipoTamanio <- nombreTamanio(opcionT)
+
+		mostrarSabor
+		Mostrar "Seleccione un sabor:"
+		opcionS <- leerEntero(1, 7)
+		precioSabor <- saborPrecio(opcionS)
+		sabor <- nombreSabor(opcionS)
+
+		precioP <- calcularPrecioPizza(precioSabor, tamanioProporcional)
+		subPizzas <- subPizzas + calcularSubtotalPizzas(1, precioP)
+		Mostrar "Pizza #", i, " agregada: ", sabor, " ", tipoTamanio, " ($", redon(precioP * 100) / 100, ")"
+
+		Si cantidadPizza > 1 Entonces
+			Si i > 1 Entonces
+				detallePizzas <- Concatenar(detallePizzas, ", ")
+			FinSi
+			detallePizzas <- Concatenar(detallePizzas, Concatenar(sabor, Concatenar(" ", tipoTamanio)))
+		FinSi
+	FinPara
+
+	Mostrar "¿Desea agregar bebidas? (1 para Sí, 2 para No):"
+	agregarBebida <- leerEntero(1, 2)
+	Si agregarBebida = 1 Entonces
+		mostrarBebidas
+		Mostrar "Seleccione un sabor de bebida:"
+		opcionB <- leerEntero(1, 3)
+		saborBebida <- nombreBebida(opcionB)
+
+		mostrarTamanioBebida
+		Mostrar "Seleccione un tamaño de bebida:"
+		opcionV <- leerEntero(1, 2)
+		precioBebida <- valorBebida(opcionV)
+		tipoBebida <- tipodeBebida(opcionV)
+		cantidadBebida <- pedirCantidadBebida
+	FinSi
+
+	Mostrar "¿Desea agregar extras? (1 para Sí, 2 para No):"
+	agregarExtras <- leerEntero(1, 2)
+	Si agregarExtras = 1 Entonces
+		mostrarExtras
+		Mostrar "Seleccione el número de extra:"
+		opcionE <- leerEntero(1, 2)
+		saborExtras <- nombreExtras(opcionE)
+		precioExtras <- valorExtra(opcionE)
+		cantidadExtras <- pedirCantidadExtras
+	FinSi
+
+	// 1. Cálculos modularizados
+	subExtrasBebidas <- calcularSubtotalExtrasBebidas(cantidadBebida, precioBebida, cantidadExtras, precioExtras)
+	sub <- calcularSubtotal(subPizzas, subExtrasBebidas)
+	montoDescuento <- calcularDescuento(cantidadPizza, subPizzas)
+	ivaMonto <- calcularIVA(sub, montoDescuento)
+	total <- calcularTotal(sub, montoDescuento, ivaMonto)
+
+	// 2. Impresión del Ticket dividido en 3 subprocesos
+	imprimirEncabezado(nombre, telefono)
+
+	Si cantidadPizza = 1 Entonces
+		imprimirDetalle(1, Concatenar("Pizza ", Concatenar(sabor, Concatenar(" ", tipoTamanio))), precioP)
+	SiNo
+		imprimirDetalle(cantidadPizza, Concatenar("Pizzas (", Concatenar(detallePizzas, ")")), subPizzas / cantidadPizza)
+	FinSi
+
+	Si agregarBebida = 1 Entonces
+		imprimirDetalle(cantidadBebida, Concatenar("Bebida ", Concatenar(saborBebida, Concatenar(" (", Concatenar(tipoBebida, ")")))), precioBebida)
+	FinSi
+
+	Si agregarExtras = 1 Entonces
+		imprimirDetalle(cantidadExtras, Concatenar("Extra ", saborExtras), precioExtras)
+	FinSi
+
+	imprimirTotales(subPizzas, subExtrasBebidas, montoDescuento, ivaMonto, total)
+
+	// 3. Guardado del pedido en los arreglos
+	resumen <- Concatenar(ConvertirATexto(cantidadPizza), Concatenar(" pizza(s) | Bebidas: ", Concatenar(ConvertirATexto(cantidadBebida), Concatenar(" | Extras: ", ConvertirATexto(cantidadExtras)))))
+	guardarPedido(clientes, telefonos, resumenPedidos, totalesPedidos, totalRegistros, nombre, telefono, resumen, total)
+FinSubProceso
+
+// ==========================================
+// ALGORITMO PRINCIPAL
+// ==========================================
+Algoritmo Pizzeria
+	Definir opcionMenu, iniciar, totalRegistros Como Entero
+	Definir nombre, telefono Como Cadena
+	Definir clientes, telefonos, resumenPedidos Como Cadena
+	Definir totalesPedidos Como Real
+	
+	Dimension clientes[50], telefonos[50], resumenPedidos[50], totalesPedidos[50]
+	totalRegistros <- 0
+
+	mostrarBienvenida
+	iniciar <- iniciarSistema
+
+	Si iniciar = 1 Entonces
+		nombre <- ""
+		telefono <- ""
+
+		Repetir
+			opcionMenu <- menuPrincipal
+			Segun opcionMenu Hacer
+				Caso 1:
+					nombre <- registrarCliente
+					telefono <- registrarTelefono
+				Caso 2:
+					tomarPedido(nombre, telefono, clientes, telefonos, resumenPedidos, totalesPedidos, totalRegistros)
+					nombre <- ""
+					telefono <- ""
+				Caso 3:
+					consultarPedidos(clientes, telefonos, resumenPedidos, totalesPedidos, totalRegistros)
+				Caso 4:
+					ejecutarBusqueda(clientes, telefonos, resumenPedidos, totalesPedidos, totalRegistros)
+				Caso 5:
+					ordenarPedidosPorTotal(clientes, telefonos, resumenPedidos, totalesPedidos, totalRegistros)
+				Caso 6:
+					Mostrar "¡Gracias por usar el sistema de Pizza Soft!"
+			FinSegun
+		Hasta Que opcionMenu = 6
+	SiNo
+		Mostrar "¡Gracias por usar el sistema de Pizza Soft!"
+	FinSi
 FinAlgoritmo
