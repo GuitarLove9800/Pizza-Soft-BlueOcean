@@ -18,6 +18,14 @@ public class pizzeria {
     public static final double PORCENTAJE_DESCUENTO = 0.20;
     public static final double PORCENTAJE_IVA = 0.16;
 
+    // Arreglos paralelos globales
+    public static final int MAX_REGISTROS = 50;
+    static String[] clientes = new String[MAX_REGISTROS];
+    static String[] telefonos = new String[MAX_REGISTROS];
+    static String[] resumenPedidos = new String[MAX_REGISTROS];
+    static double[] totalesPedidos = new double[MAX_REGISTROS];
+    static int totalRegistros = 0;
+
     // Mostrar bienvenida
     static void mostrarBienvenida() {
         System.out.println(NARANJA + "        .=@@@@@@@:.@@@@@.                                                                                      " + RESET);
@@ -117,9 +125,12 @@ public class pizzeria {
         System.out.println("Pizza Soft by BlueOcean - Menú");
         System.out.println(" 1 · Registrar Cliente ");
         System.out.println(" 2 · Realizar Pedido");
-        System.out.println(" 3 · Salir ");
+        System.out.println(" 3 · Consultar Pedidos");
+        System.out.println(" 4 · Buscar Pedido por Cliente");
+        System.out.println(" 5 · Ordenar Pedidos por Total");
+        System.out.println(" 6 · Salir ");
         System.out.print("· Seleccione una Opción · ");
-        return leerEntero(1, 3);
+        return leerEntero(1, 6);
     }
 
     static String registrarCliente() {
@@ -366,6 +377,76 @@ public class pizzeria {
         System.out.println(CYAN + "==================================================\n" + RESET);
     }
 
+    // ===== Gestión de Arreglos, Búsqueda y Ordenamiento =====
+
+    static void guardarPedido(String nombre, String tel, String resumen, double total) {
+        if (totalRegistros >= MAX_REGISTROS) {
+            System.out.println(ROJO + "Memoria llena. No se pudo guardar el registro." + RESET);
+            return;
+        }
+        String clienteFinal = (nombre == null || nombre.trim().isEmpty()) ? "Mostrador" : nombre.trim();
+        String telFinal = (tel == null || tel.trim().isEmpty()) ? "N/A" : tel.trim();
+
+        clientes[totalRegistros] = clienteFinal;
+        telefonos[totalRegistros] = telFinal;
+        resumenPedidos[totalRegistros] = resumen;
+        totalesPedidos[totalRegistros] = total;
+        totalRegistros++;
+        System.out.println(VERDE + "Pedido guardado en memoria." + RESET);
+    }
+
+    static void consultarPedidos() {
+        System.out.println("\n===== LISTA DE PEDIDOS =====");
+        if (totalRegistros == 0) {
+            System.out.println("No hay pedidos registrados.");
+            return;
+        }
+        for (int i = 0; i < totalRegistros; i++) {
+            System.out.printf("%d. Cliente: %s | Tel: %s | %s | Total: $%.2f%n",
+                    (i + 1), clientes[i], telefonos[i], resumenPedidos[i], totalesPedidos[i]);
+        }
+    }
+
+    static int buscarPorCliente(String buscado) {
+        buscado = buscado.trim();
+        for (int i = 0; i < totalRegistros; i++) {
+            if (clientes[i].equalsIgnoreCase(buscado)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    static void ejecutarBusqueda() {
+        System.out.print("Ingrese el nombre del cliente a buscar: ");
+        String buscado = sc.nextLine();
+        int pos = buscarPorCliente(buscado);
+        if (pos != -1) {
+            System.out.printf(VERDE + "Encontrado -> Cliente: %s | Tel: %s | %s | Total: $%.2f%n" + RESET,
+                    clientes[pos], telefonos[pos], resumenPedidos[pos], totalesPedidos[pos]);
+        } else {
+            System.out.println(ROJO + "Aviso: No se encontró ningún pedido para ese cliente." + RESET);
+        }
+    }
+
+    static void ordenarPedidosPorTotal() {
+        for (int i = 0; i < totalRegistros - 1; i++) {
+            for (int j = 0; j < totalRegistros - i - 1; j++) {
+                if (totalesPedidos[j] > totalesPedidos[j + 1]) {
+                    intercambiarRegistros(j, j + 1);
+                }
+            }
+        }
+        System.out.println(VERDE + "Pedidos ordenados por total (menor a mayor)." + RESET);
+    }
+
+    static void intercambiarRegistros(int a, int b) {
+        String tempC = clientes[a]; clientes[a] = clientes[b]; clientes[b] = tempC;
+        String tempTel = telefonos[a]; telefonos[a] = telefonos[b]; telefonos[b] = tempTel;
+        String tempR = resumenPedidos[a]; resumenPedidos[a] = resumenPedidos[b]; resumenPedidos[b] = tempR;
+        double tempTot = totalesPedidos[a]; totalesPedidos[a] = totalesPedidos[b]; totalesPedidos[b] = tempTot;
+    }
+
     // ===== Flujo de Pedido con Estado Reiniciado (Bloque 1) =====
 
     static void tomarPedido(String nombre, String telefono) {
@@ -459,6 +540,9 @@ public class pizzeria {
         }
 
         imprimirTotales(subPizzas, subExtrasBebidas, montoDescuento, ivaMonto, total);
+
+        String resumen = cantidadPizza + " pizza(s) | Bebidas: " + cantidadBebida + " | Extras: " + cantidadExtras;
+        guardarPedido(nombre, telefono, resumen, total);
     }
 
     // ===== Main =====
@@ -480,12 +564,22 @@ public class pizzeria {
                     case 2:
                         tomarPedido(nombre, telefono);
                         nombre = "";
+                        telefono = "";
                         break;
                     case 3:
+                        consultarPedidos();
+                        break;
+                    case 4:
+                        ejecutarBusqueda();
+                        break;
+                    case 5:
+                        ordenarPedidosPorTotal();
+                        break;
+                    case 6:
                         System.out.println("¡Gracias por usar el sistema de Pizza Soft!");
                         break;
                 }
-            } while (opcionMenu != 3);
+            } while (opcionMenu != 6);
         } else {
             System.out.println("¡Gracias por usar el sistema de Pizza Soft!");
         }

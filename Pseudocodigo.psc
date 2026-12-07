@@ -34,11 +34,14 @@ Funcion opcionMenu <- menuPrincipal
 	Definir opcionMenu Como Entero
 	Mostrar "====================================="
 	Mostrar "Pizza Soft by BlueOcean - Menú"
-	Mostrar "1. Registrar cliente"
-	Mostrar "2. Realizar pedido"
-	Mostrar "3. Salir"
+	Mostrar "1. Registrar Cliente"
+	Mostrar "2. Realizar Pedido"
+	Mostrar "3. Consultar Pedidos"
+	Mostrar "4. Buscar Pedido por Cliente"
+	Mostrar "5. Ordenar Pedidos por Total"
+	Mostrar "6. Salir"
 	Mostrar "Seleccione una opción:"
-	opcionMenu <- leerEntero(1, 3)
+	opcionMenu <- leerEntero(1, 6)
 FinFuncion
 
 Funcion nombreCliente <- registrarCliente
@@ -75,6 +78,29 @@ Funcion nombreCliente <- registrarCliente
 			Mostrar "Nombre inválido. Solo se permiten letras y espacios (sin números ni símbolos)."
 		FinSi
 	Hasta Que esValido Y tieneLetra
+FinFuncion
+
+Funcion telefono <- registrarTelefono
+	Definir telefono Como Cadena
+	Definir i Como Entero
+	Definir esValido Como Logico
+	Repetir
+		Escribir "Ingrese número de teléfono (10 dígitos):"
+		Leer telefono
+		esValido <- Verdadero
+		Si Longitud(telefono) <> 10 Entonces
+			esValido <- Falso
+		SiNo
+			Para i <- 1 Hasta 10 Hacer
+				Si Subcadena(telefono, i, i) < "0" O Subcadena(telefono, i, i) > "9" Entonces
+					esValido <- Falso
+				FinSi
+			FinPara
+		FinSi
+		Si No esValido Entonces
+			Mostrar "Número de teléfono inválido. Solo se permiten 10 números."
+		FinSi
+	Hasta Que esValido
 FinFuncion
 
 SubProceso mostrarTamanios
@@ -281,18 +307,24 @@ FinFuncion
 
 // --- TICKET MODULARIZADO EN 3 SUBPROCESOS ---
 
-SubProceso imprimirEncabezado(nombreCliente)
-	Definir clienteFinal Como Cadena
+SubProceso imprimirEncabezado(nombreCliente, telefonoCliente)
+	Definir clienteFinal, telefonoFinal Como Cadena
 	Si nombreCliente = "" Entonces
 		clienteFinal <- "Mostrador"
 	SiNo
 		clienteFinal <- nombreCliente
+	FinSi
+	Si telefonoCliente = "" Entonces
+		telefonoFinal <- "Mostrador"
+	SiNo
+		telefonoFinal <- telefonoCliente
 	FinSi
 
 	Mostrar "====================================="
 	Mostrar "  TICKET DE VENTA - PIZZA SOFT       "
 	Mostrar "====================================="
 	Mostrar "Cliente: ", clienteFinal
+	Mostrar "Teléfono: ", telefonoFinal
 	Mostrar "-------------------------------------"
 	Mostrar "DETALLE DE CONSUMO:"
 FinSubProceso
@@ -321,12 +353,99 @@ SubProceso imprimirTotales(subtotalPizzas, subtotalExtrasBebidas, descuento, iva
 	Mostrar "====================================="
 FinSubProceso
 
+// --- GESTIÓN DE ARREGLOS, BÚSQUEDA Y ORDENAMIENTO ---
+
+SubProceso guardarPedido(clientes, telefonos, resumenPedidos, totalesPedidos, totalRegistros Por Referencia, nombre, tel, resumen, total)
+	Definir clienteFinal, telFinal Como Cadena
+	Si totalRegistros >= 50 Entonces
+		Mostrar "Memoria llena. No se pudo guardar el registro."
+	SiNo
+		Si nombre = "" Entonces
+			clienteFinal <- "Mostrador"
+		SiNo
+			clienteFinal <- nombre
+		FinSi
+		Si tel = "" Entonces
+			telFinal <- "N/A"
+		SiNo
+			telFinal <- tel
+		FinSi
+		
+		totalRegistros <- totalRegistros + 1
+		clientes[totalRegistros] <- clienteFinal
+		telefonos[totalRegistros] <- telFinal
+		resumenPedidos[totalRegistros] <- resumen
+		totalesPedidos[totalRegistros] <- total
+		Mostrar "Pedido guardado en memoria."
+	FinSi
+FinSubProceso
+
+SubProceso consultarPedidos(clientes, telefonos, resumenPedidos, totalesPedidos, totalRegistros)
+	Definir i Como Entero
+	Mostrar ""
+	Mostrar "===== LISTA DE PEDIDOS ====="
+	Si totalRegistros = 0 Entonces
+		Mostrar "No hay pedidos registrados."
+	SiNo
+		Para i <- 1 Hasta totalRegistros Con Paso 1 Hacer
+			Mostrar i, ". Cliente: ", clientes[i], " | Tel: ", telefonos[i], " | ", resumenPedidos[i], " | Total: $", redon(totalesPedidos[i] * 100) / 100
+		FinPara
+	FinSi
+FinSubProceso
+
+Funcion pos <- buscarPorCliente(clientes, totalRegistros, buscado)
+	Definir pos, i Como Entero
+	pos <- -1
+	Para i <- 1 Hasta totalRegistros Con Paso 1 Hacer
+		Si Minusculas(clientes[i]) = Minusculas(buscado) Entonces
+			pos <- i
+		FinSi
+	FinPara
+FinFuncion
+
+SubProceso ejecutarBusqueda(clientes, telefonos, resumenPedidos, totalesPedidos, totalRegistros)
+	Definir buscado Como Cadena
+	Definir pos Como Entero
+	Escribir Sin Saltar "Ingrese el nombre del cliente a buscar: "
+	Leer buscado
+	pos <- buscarPorCliente(clientes, totalRegistros, buscado)
+	Si pos <> -1 Entonces
+		Mostrar "Encontrado -> Cliente: ", clientes[pos], " | Tel: ", telefonos[pos], " | ", resumenPedidos[pos], " | Total: $", redon(totalesPedidos[pos] * 100) / 100
+	SiNo
+		Mostrar "Aviso: No se encontró ningún pedido para ese cliente."
+	FinSi
+FinSubProceso
+
+SubProceso intercambiarRegistros(clientes, telefonos, resumenPedidos, totalesPedidos, a, b)
+	Definir tempC, tempTel, tempR Como Cadena
+	Definir tempTot Como Real
+	
+	tempC <- clientes[a]; clientes[a] <- clientes[b]; clientes[b] <- tempC
+	tempTel <- telefonos[a]; telefonos[a] <- telefonos[b]; telefonos[b] <- tempTel
+	tempR <- resumenPedidos[a]; resumenPedidos[a] <- resumenPedidos[b]; resumenPedidos[b] <- tempR
+	tempTot <- totalesPedidos[a]; totalesPedidos[a] <- totalesPedidos[b]; totalesPedidos[b] <- tempTot
+FinSubProceso
+
+SubProceso ordenarPedidosPorTotal(clientes, telefonos, resumenPedidos, totalesPedidos, totalRegistros)
+	Definir i, j Como Entero
+	Si totalRegistros > 1 Entonces
+		Para i <- 1 Hasta totalRegistros - 1 Con Paso 1 Hacer
+			Para j <- 1 Hasta totalRegistros - i Con Paso 1 Hacer
+				Si totalesPedidos[j] > totalesPedidos[j + 1] Entonces
+					intercambiarRegistros(clientes, telefonos, resumenPedidos, totalesPedidos, j, j + 1)
+				FinSi
+			FinPara
+		FinPara
+	FinSi
+	Mostrar "Pedidos ordenados por total (menor a mayor)."
+FinSubProceso
+
 // --- FLUJO DE PEDIDO CON ESTADO REINICIADO ---
 
-SubProceso tomarPedido(nombre)
+SubProceso tomarPedido(nombre, telefono, clientes, telefonos, resumenPedidos, totalesPedidos, totalRegistros Por Referencia)
 	Definir opcionT, opcionS, opcionB, opcionV, opcionE, i Como Entero
 	Definir cantidadPizza, agregarBebida, cantidadBebida, agregarExtras, cantidadExtras Como Entero
-	Definir tipoTamanio, sabor, detallePizzas, saborBebida, tipoBebida, saborExtras Como Cadena
+	Definir tipoTamanio, sabor, detallePizzas, saborBebida, tipoBebida, saborExtras, resumen Como Cadena
 	Definir tamanioProporcional, precioSabor, precioP, subPizzas, precioBebida, precioExtras, subExtrasBebidas, sub, montoDescuento, ivaMonto, total Como Real
 
 	tipoTamanio <- ""
@@ -409,7 +528,7 @@ SubProceso tomarPedido(nombre)
 	total <- calcularTotal(sub, montoDescuento, ivaMonto)
 
 	// 2. Impresión del Ticket dividido en 3 subprocesos
-	imprimirEncabezado(nombre)
+	imprimirEncabezado(nombre, telefono)
 
 	Si cantidadPizza = 1 Entonces
 		imprimirDetalle(1, Concatenar("Pizza ", Concatenar(sabor, Concatenar(" ", tipoTamanio))), precioP)
@@ -426,33 +545,51 @@ SubProceso tomarPedido(nombre)
 	FinSi
 
 	imprimirTotales(subPizzas, subExtrasBebidas, montoDescuento, ivaMonto, total)
+
+	// 3. Guardado del pedido en los arreglos
+	resumen <- Concatenar(ConvertirATexto(cantidadPizza), Concatenar(" pizza(s) | Bebidas: ", Concatenar(ConvertirATexto(cantidadBebida), Concatenar(" | Extras: ", ConvertirATexto(cantidadExtras)))))
+	guardarPedido(clientes, telefonos, resumenPedidos, totalesPedidos, totalRegistros, nombre, telefono, resumen, total)
 FinSubProceso
 
 // ==========================================
 // ALGORITMO PRINCIPAL
 // ==========================================
 Algoritmo Pizzeria
-	Definir opcionMenu, iniciar Como Entero
-	Definir nombre Como Cadena
+	Definir opcionMenu, iniciar, totalRegistros Como Entero
+	Definir nombre, telefono Como Cadena
+	Definir clientes, telefonos, resumenPedidos Como Cadena
+	Definir totalesPedidos Como Real
+	
+	Dimension clientes[50], telefonos[50], resumenPedidos[50], totalesPedidos[50]
+	totalRegistros <- 0
 
 	mostrarBienvenida
 	iniciar <- iniciarSistema
 
 	Si iniciar = 1 Entonces
 		nombre <- ""
+		telefono <- ""
 
 		Repetir
 			opcionMenu <- menuPrincipal
 			Segun opcionMenu Hacer
 				Caso 1:
 					nombre <- registrarCliente
+					telefono <- registrarTelefono
 				Caso 2:
-					tomarPedido(nombre)
+					tomarPedido(nombre, telefono, clientes, telefonos, resumenPedidos, totalesPedidos, totalRegistros)
 					nombre <- ""
+					telefono <- ""
 				Caso 3:
+					consultarPedidos(clientes, telefonos, resumenPedidos, totalesPedidos, totalRegistros)
+				Caso 4:
+					ejecutarBusqueda(clientes, telefonos, resumenPedidos, totalesPedidos, totalRegistros)
+				Caso 5:
+					ordenarPedidosPorTotal(clientes, telefonos, resumenPedidos, totalesPedidos, totalRegistros)
+				Caso 6:
 					Mostrar "¡Gracias por usar el sistema de Pizza Soft!"
 			FinSegun
-		Hasta Que opcionMenu = 3
+		Hasta Que opcionMenu = 6
 	SiNo
 		Mostrar "¡Gracias por usar el sistema de Pizza Soft!"
 	FinSi
