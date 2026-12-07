@@ -356,7 +356,7 @@ FinSubProceso
 // --- GESTIÓN DE ARREGLOS, BÚSQUEDA Y ORDENAMIENTO ---
 
 SubProceso guardarPedido(clientes, telefonos, resumenPedidos, totalesPedidos, totalRegistros Por Referencia, nombre, tel, resumen, total)
-	Definir clienteFinal, telFinal Como Cadena
+	Definir clienteFinal, telFinal, registroTexto Como Cadena
 	Si totalRegistros >= 50 Entonces
 		Mostrar "Memoria llena. No se pudo guardar el registro."
 	SiNo
@@ -376,7 +376,11 @@ SubProceso guardarPedido(clientes, telefonos, resumenPedidos, totalesPedidos, to
 		telefonos[totalRegistros] <- telFinal
 		resumenPedidos[totalRegistros] <- resumen
 		totalesPedidos[totalRegistros] <- total
-		Mostrar "Pedido guardado en memoria."
+		
+		// Genera la línea con formato CSV (separado por ;) y simula el guardado en el archivo
+		registroTexto <- Concatenar(ConvertirATexto(totalRegistros), Concatenar(";", Concatenar(clienteFinal, Concatenar(";", Concatenar(telFinal, Concatenar(";", Concatenar(resumen, Concatenar(";", ConvertirATexto(redon(total * 100) / 100)))))))))
+		// Escribir registroTexto al final de "ticketPizza.txt"
+		Mostrar "Pedido guardado en memoria y en ticketPizza.txt"
 	FinSi
 FinSubProceso
 
@@ -385,59 +389,96 @@ SubProceso consultarPedidos(clientes, telefonos, resumenPedidos, totalesPedidos,
 	Mostrar ""
 	Mostrar "===== LISTA DE PEDIDOS ====="
 	Si totalRegistros = 0 Entonces
-		Mostrar "No hay pedidos registrados."
+		Mostrar "No hay pedidos registrados o aún no existe ticketPizza.txt"
 	SiNo
+		// Lee e imprime cada línea del archivo ticketPizza.txt separada por punto y coma (;)
 		Para i <- 1 Hasta totalRegistros Con Paso 1 Hacer
-			Mostrar i, ". Cliente: ", clientes[i], " | Tel: ", telefonos[i], " | ", resumenPedidos[i], " | Total: $", redon(totalesPedidos[i] * 100) / 100
+			Mostrar i, ";", clientes[i], ";", telefonos[i], ";", resumenPedidos[i], ";", redon(totalesPedidos[i] * 100) / 100
 		FinPara
 	FinSi
 FinSubProceso
 
-Funcion pos <- buscarPorCliente(clientes, totalRegistros, buscado)
-	Definir pos, i Como Entero
-	pos <- -1
-	Para i <- 1 Hasta totalRegistros Con Paso 1 Hacer
-		Si Minusculas(clientes[i]) = Minusculas(buscado) Entonces
-			pos <- i
-		FinSi
-	FinPara
-FinFuncion
-
 SubProceso ejecutarBusqueda(clientes, telefonos, resumenPedidos, totalesPedidos, totalRegistros)
-	Definir buscado Como Cadena
-	Definir pos Como Entero
-	Escribir Sin Saltar "Ingrese el nombre del cliente a buscar: "
-	Leer buscado
-	pos <- buscarPorCliente(clientes, totalRegistros, buscado)
-	Si pos <> -1 Entonces
-		Mostrar "Encontrado -> Cliente: ", clientes[pos], " | Tel: ", telefonos[pos], " | ", resumenPedidos[pos], " | Total: $", redon(totalesPedidos[pos] * 100) / 100
-	SiNo
-		Mostrar "Aviso: No se encontró ningún pedido para ese cliente."
-	FinSi
-FinSubProceso
+	Definir buscado, objetivo, clienteActual Como Cadena
+	Definir i, j, longObj, longCli Como Entero
+	Definir encontrado, coincide Como Logico
 
-SubProceso intercambiarRegistros(clientes, telefonos, resumenPedidos, totalesPedidos, a, b)
-	Definir tempC, tempTel, tempR Como Cadena
-	Definir tempTot Como Real
-	
-	tempC <- clientes[a]; clientes[a] <- clientes[b]; clientes[b] <- tempC
-	tempTel <- telefonos[a]; telefonos[a] <- telefonos[b]; telefonos[b] <- tempTel
-	tempR <- resumenPedidos[a]; resumenPedidos[a] <- resumenPedidos[b]; resumenPedidos[b] <- tempR
-	tempTot <- totalesPedidos[a]; totalesPedidos[a] <- totalesPedidos[b]; totalesPedidos[b] <- tempTot
+	Escribir Sin Saltar "Nombre del cliente a buscar: "
+	Leer buscado
+
+	Si buscado = "" Entonces
+		Mostrar "Ingresa un nombre de cliente válido."
+	SiNo
+		Si totalRegistros = 0 Entonces
+			Mostrar "No hay pedidos registrados en ticketPizza.txt"
+		SiNo
+			objetivo <- Minusculas(buscado)
+			longObj <- Longitud(objetivo)
+			encontrado <- Falso
+			Mostrar ""
+			Mostrar "===== RESULTADOS DE BÚSQUEDA ====="
+
+			Para i <- 1 Hasta totalRegistros Con Paso 1 Hacer
+				clienteActual <- Minusculas(clientes[i])
+				longCli <- Longitud(clienteActual)
+				coincide <- Falso
+
+				// Búsqueda parcial (equivalente a .contains() en Java)
+				Si longObj <= longCli Entonces
+					Para j <- 1 Hasta (longCli - longObj + 1) Con Paso 1 Hacer
+						Si Subcadena(clienteActual, j, j + longObj - 1) = objetivo Entonces
+							coincide <- Verdadero
+						FinSi
+					FinPara
+				FinSi
+
+				Si coincide Entonces
+					Mostrar "Pedido #", i, " | Cliente: ", clientes[i], " | Tel: ", telefonos[i], " | Resumen: ", resumenPedidos[i], " | Total: $", redon(totalesPedidos[i] * 100) / 100
+					encontrado <- Verdadero
+				FinSi
+			FinPara
+
+			Si No encontrado Entonces
+				Mostrar "No se encontraron pedidos para el cliente: ", buscado
+			FinSi
+		FinSi
+	FinSi
 FinSubProceso
 
 SubProceso ordenarPedidosPorTotal(clientes, telefonos, resumenPedidos, totalesPedidos, totalRegistros)
 	Definir i, j Como Entero
-	Si totalRegistros > 1 Entonces
+	Definir tempC, tempTel, tempR, registroTexto Como Cadena
+	Definir tempTot Como Real
+
+	Si totalRegistros = 0 Entonces
+		Mostrar "No hay pedidos en memoria para ordenar."
+	SiNo
+		// 1. Bubble Sort unificado
 		Para i <- 1 Hasta totalRegistros - 1 Con Paso 1 Hacer
 			Para j <- 1 Hasta totalRegistros - i Con Paso 1 Hacer
 				Si totalesPedidos[j] > totalesPedidos[j + 1] Entonces
-					intercambiarRegistros(clientes, telefonos, resumenPedidos, totalesPedidos, j, j + 1)
+					tempC <- clientes[j]; clientes[j] <- clientes[j + 1]; clientes[j + 1] <- tempC
+					tempTel <- telefonos[j]; telefonos[j] <- telefonos[j + 1]; telefonos[j + 1] <- tempTel
+					tempR <- resumenPedidos[j]; resumenPedidos[j] <- resumenPedidos[j + 1]; resumenPedidos[j + 1] <- tempR
+					tempTot <- totalesPedidos[j]; totalesPedidos[j] <- totalesPedidos[j + 1]; totalesPedidos[j + 1] <- tempTot
 				FinSi
 			FinPara
 		FinPara
+
+		// 2. Imprimir pedidos ordenados
+		Mostrar ""
+		Mostrar "===== PEDIDOS ORDENADOS POR TOTAL (MENOR A MAYOR) ====="
+		Para i <- 1 Hasta totalRegistros Con Paso 1 Hacer
+			Mostrar "Pedido #", i, " | Cliente: ", clientes[i], " | Tel: ", telefonos[i], " | Resumen: ", resumenPedidos[i], " | Total: $", redon(totalesPedidos[i] * 100) / 100
+		FinPara
+
+		// 3. Sobrescribir ticketPizza.txt con el nuevo orden
+		Para i <- 1 Hasta totalRegistros Con Paso 1 Hacer
+			registroTexto <- Concatenar(ConvertirATexto(i), Concatenar(";", Concatenar(clientes[i], Concatenar(";", Concatenar(telefonos[i], Concatenar(";", Concatenar(resumenPedidos[i], Concatenar(";", ConvertirATexto(redon(totalesPedidos[i] * 100) / 100)))))))))
+			// Sobrescribir registroTexto en "ticketPizza.txt"
+		FinPara
+		Mostrar "Archivo ticketPizza.txt actualizado con el nuevo orden."
 	FinSi
-	Mostrar "Pedidos ordenados por total (menor a mayor)."
 FinSubProceso
 
 // --- FLUJO DE PEDIDO CON ESTADO REINICIADO ---
