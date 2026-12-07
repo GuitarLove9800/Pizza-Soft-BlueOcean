@@ -1,8 +1,14 @@
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
 import java.util.Scanner;
 
 public class pizzeria {
     static Scanner sc = new Scanner(System.in);
-
+    
     // Códigos ANSI para dar color en la terminal
     public static final String RESET = "\u001B[0m";
     public static final String ROJO = "\u001B[31m";
@@ -379,6 +385,10 @@ public class pizzeria {
 
     // ===== Gestión de Arreglos, Búsqueda y Ordenamiento =====
 
+    // Declaración de archivo
+    static final String ARCHIVO = "C:/java/ticketPizza.txt";
+
+
     static void guardarPedido(String nombre, String tel, String resumen, double total) {
         if (totalRegistros >= MAX_REGISTROS) {
             System.out.println(ROJO + "Memoria llena. No se pudo guardar el registro." + RESET);
@@ -386,46 +396,92 @@ public class pizzeria {
         }
         String clienteFinal = (nombre == null || nombre.trim().isEmpty()) ? "Mostrador" : nombre.trim();
         String telFinal = (tel == null || tel.trim().isEmpty()) ? "N/A" : tel.trim();
-
+        
+        //Guarda en memoria (los arreglos actuales)
         clientes[totalRegistros] = clienteFinal;
         telefonos[totalRegistros] = telFinal;
         resumenPedidos[totalRegistros] = resumen;
         totalesPedidos[totalRegistros] = total;
         totalRegistros++;
-        System.out.println(VERDE + "Pedido guardado en memoria." + RESET);
+
+        //Guardar en el archivo
+        try (FileWriter fw = new FileWriter(ARCHIVO, true);
+            PrintWriter pw = new PrintWriter(fw)) {
+            pw.printf("%d;%s;%s;%s;%.2f%n",totalRegistros, clienteFinal, telFinal, resumen,total);
+            System.out.println(VERDE + "Pedido guardado en memoria y en " + ARCHIVO + RESET);
+            } catch (IOException e) {
+                System.out.println(ROJO + "Guardado en memoria, pero hubo un error al escribir en el archivo: " + e.getMessage() + RESET);
+            }
     }
 
     static void consultarPedidos() {
         System.out.println("\n===== LISTA DE PEDIDOS =====");
-        if (totalRegistros == 0) {
-            System.out.println("No hay pedidos registrados.");
+        File archivo = new File(ARCHIVO);
+        // Verifica si el archivo existe antes de intentar abrirlo para lectura
+        if (!archivo.exists()) {
+            System.out.println("No hay pedidos registrados o aun no existe " + ARCHIVO);
             return;
         }
-        for (int i = 0; i < totalRegistros; i++) {
-            System.out.printf("%d. Cliente: %s | Tel: %s | %s | Total: $%.2f%n",
-                    (i + 1), clientes[i], telefonos[i], resumenPedidos[i], totalesPedidos[i]);
+        //El archivo existe pero no tiene contenido
+        if (archivo.length() == 0) {
+            System.out.println("El archivo " + ARCHIVO + " esta vacio.");
+            return;
         }
-    }
+        //Abre y cierra BufferedReader
+        try (BufferedReader br = new BufferedReader(new FileReader(archivo))) {
+            String linea;
 
-    static int buscarPorCliente(String buscado) {
-        buscado = buscado.trim();
-        for (int i = 0; i < totalRegistros; i++) {
-            if (clientes[i].equalsIgnoreCase(buscado)) {
-                return i;
+            // Lee el archivo hasta llegar al final (cuando readLine() devuelve null)
+            while ((linea = br.readLine()) != null) {
+                System.out.println(linea); // Imprime la línea actual leída del archivo
             }
+        } catch (IOException e) {
+            // Captura errores de entrada/salida (permisos, archivo bloqueado, fallo de lectura, etc.)
+            System.out.println("No se pudo leer el archivo: " + e.getMessage());
         }
-        return -1;
     }
 
+    //lee linea por linea, busca todas los pedidos realizados por el cliente
     static void ejecutarBusqueda() {
-        System.out.print("Ingrese el nombre del cliente a buscar: ");
+        System.out.print("Nombre del cliente a buscar: ");
         String buscado = sc.nextLine();
-        int pos = buscarPorCliente(buscado);
-        if (pos != -1) {
-            System.out.printf(VERDE + "Encontrado -> Cliente: %s | Tel: %s | %s | Total: $%.2f%n" + RESET,
-                    clientes[pos], telefonos[pos], resumenPedidos[pos], totalesPedidos[pos]);
-        } else {
-            System.out.println(ROJO + "Aviso: No se encontró ningún pedido para ese cliente." + RESET);
+
+        if (buscado == null || buscado.trim().isEmpty()) { //comprueba si esta vacio
+            System.out.println(ROJO + "Ingresa un nombre de cliente válido." + RESET);
+            return;
+        }
+        String objetivo = buscado.trim(); //elimina espacios en el nombre de buscado (al inicio y al final)
+        File archivo = new File(ARCHIVO);
+
+        if (!archivo.exists() || archivo.length() == 0) { //comprueba que el archivo exista y tenga pedidos
+            System.out.println("No hay pedidos registrados en " + ARCHIVO);
+            return;
+        }
+        boolean encontrado = false; //para saber si al final del bucle hubo una coincidencia
+        try (BufferedReader br = new BufferedReader(new FileReader(archivo))) {
+            String linea;
+            while ((linea = br.readLine()) != null) { // Lee el archivo hasta llegar al final (cuando readLine() devuelve null)
+                if (linea.trim().isEmpty()) { //comprueba si la linea esta vacia
+                    continue; //si la linea esta vacia pasa a la siguiente 
+                }
+            String[] partes = linea.split(";"); //separa por ;
+            if (partes.length >= 5 && partes[1].trim().equalsIgnoreCase(objetivo)) { //ignora si son mayusculas o minusculas
+                    // partes.length >= 5 evita errores si alguna línea está incompleta o mal formada, por si falta alguna informacion
+                    System.out.printf("Pedido #%s | Cliente: %s | Tel: %s | Resumen: %s | Total: $%s%n",
+                            partes[0].trim(), //número de pedido
+                            partes[1].trim(), //cliente
+                            partes[2].trim(), //telefono
+                            partes[3].trim(), //resumen
+                            partes[4].trim()); //total
+                    encontrado = true;
+                }
+            }
+
+            if (!encontrado) {
+                System.out.println("No se encontraron pedidos para el cliente: " + objetivo);
+            }
+        } catch (IOException e) {
+            System.out.println(ROJO + "Error al leer el archivo: " + e.getMessage() + RESET);
         }
     }
 
@@ -546,7 +602,7 @@ public class pizzeria {
     }
 
     // ===== Main =====
-    public static void main(String[] args) {
+    public static void main(String[] args)throws IOException {
         mostrarBienvenida();
 
         if (iniciarSistema() == 1) {
